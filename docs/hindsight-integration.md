@@ -2,7 +2,7 @@
 
 ## 1. Executive Summary
 
-NEGOTIA AI integrates **Vectorize Hindsight** (`hindsight-client>=1.3.2`) as its persistent institutional memory layer in [`backend/app/memory/hindsight_service.py`](../backend/app/memory/hindsight_service.py), paired with a deterministic Python True Cost of Ownership (TCO) engine in [`backend/app/services/cost_engine.py`](../backend/app/services/cost_engine.py) and orchestrated by [`backend/app/agents/orchestrator.py`](../backend/app/agents/orchestrator.py).
+DEVTRACE AI integrates **Vectorize Hindsight** (`hindsight-client>=1.3.2`) as its persistent institutional memory layer in [`backend/app/memory/hindsight_service.py`](../backend/app/memory/hindsight_service.py), paired with a deterministic Python regression analyzer in [`backend/app/services/regression_engine.py`](../backend/app/services/regression_engine.py) and orchestrated by [`backend/app/agents/orchestrator.py`](../backend/app/agents/orchestrator.py).
 
 > **Architectural boundary:** Hindsight provides persistent, org-isolated contextual memory (`acreate_bank`, `aretain`, `arecall`, `areflect`). It does **not** retrain or fine-tune the underlying language model; contextual improvement comes from retaining verified outcomes and recalling/reflecting on them at decision time.
 
