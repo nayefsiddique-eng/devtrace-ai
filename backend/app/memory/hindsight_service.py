@@ -12,6 +12,9 @@ from app.security.sanitizer import sanitize_untrusted_text
 logger = logging.getLogger(__name__)
 
 
+VERIFIED_DECISIONS = ("verified", "approved", "modified")
+
+
 class HindsightService:
     """
     Central Vectorize Hindsight integration layer.
@@ -75,7 +78,14 @@ class HindsightService:
         outcome: ProcurementOutcome,
         category: str,
     ) -> tuple[bool, str | None]:
-        """Retain a verified procurement outcome into the org's Hindsight memory bank."""
+        """
+        Retain a verified procurement outcome into the org's Hindsight memory bank.
+        Unverified or rejected claims are never retained as authoritative experience.
+        """
+        if outcome.human_decision not in VERIFIED_DECISIONS:
+            logger.info("Skipping Hindsight retention for non-verified outcome %s (%s)", outcome.id, outcome.human_decision)
+            return False, None
+
         bank_id = self.get_bank_id(org_id)
         total_hidden = outcome.rework_cost + outcome.delivery_delay_cost + outcome.additional_expenses
         on_time = outcome.actual_delivery_days <= outcome.promised_delivery_days
@@ -148,6 +158,7 @@ class HindsightService:
 
         try:
             client = self._get_client()
+            vendor_tags = [f"vendor:{vid}" for vid in vendor_ids] if vendor_ids else None
             recall_resp = await client.arecall(
                 bank_id=bank_id,
                 query=query,
@@ -155,6 +166,8 @@ class HindsightService:
                 max_tokens=2048,
                 include_entities=True,
                 include_source_facts=True,
+                tags=vendor_tags,
+                tags_match="any",
             )
             hindsight_connected = True
             for res in recall_resp.results:
@@ -187,12 +200,13 @@ class HindsightService:
         except Exception as exc:
             logger.info("Hindsight live recall/reflect unavailable (%s); using verified DB fallback.", exc)
 
-        # If Hindsight is not running, build transparent fallback from verified SQLite outcomes
+        # If Hindsight is not running, build transparent fallback from verified SQLite outcomes only
         if not hindsight_connected:
             outcomes = (
                 db.query(ProcurementOutcome)
                 .filter(
                     ProcurementOutcome.org_id == org_id,
+                    ProcurementOutcome.human_decision.in_(VERIFIED_DECISIONS),
                     ProcurementOutcome.vendor_id.in_(vendor_ids) if vendor_ids else True,
                 )
                 .order_by(ProcurementOutcome.created_at.asc())
@@ -223,11 +237,15 @@ class HindsightService:
                     )
                 )
 
-        # Detect contradictions / rehabilitation across chronological outcomes
+        # Detect contradictions / rehabilitation across chronological verified outcomes
         for vid in vendor_ids:
             v_outcomes = (
                 db.query(ProcurementOutcome)
-                .filter(ProcurementOutcome.org_id == org_id, ProcurementOutcome.vendor_id == vid)
+                .filter(
+                    ProcurementOutcome.org_id == org_id,
+                    ProcurementOutcome.vendor_id == vid,
+                    ProcurementOutcome.human_decision.in_(VERIFIED_DECISIONS),
+                )
                 .order_by(ProcurementOutcome.created_at.asc())
                 .all()
             )

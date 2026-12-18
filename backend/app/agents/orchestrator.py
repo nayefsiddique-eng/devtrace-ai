@@ -76,7 +76,11 @@ class ProcurementOrchestrator:
 
         outcomes = (
             db.query(ProcurementOutcome)
-            .filter(ProcurementOutcome.org_id == org_id, ProcurementOutcome.vendor_id.in_(vendor_ids))
+            .filter(
+                ProcurementOutcome.org_id == org_id,
+                ProcurementOutcome.vendor_id.in_(vendor_ids),
+                ProcurementOutcome.human_decision.in_(("verified", "approved", "modified")),
+            )
             .order_by(ProcurementOutcome.created_at.asc())
             .all()
         )
@@ -237,7 +241,11 @@ class ProcurementOrchestrator:
 
         outcomes = (
             db.query(ProcurementOutcome)
-            .filter(ProcurementOutcome.org_id == org_id, ProcurementOutcome.vendor_id == vendor_id)
+            .filter(
+                ProcurementOutcome.org_id == org_id,
+                ProcurementOutcome.vendor_id == vendor_id,
+                ProcurementOutcome.human_decision.in_(("verified", "approved", "modified")),
+            )
             .order_by(ProcurementOutcome.created_at.desc())
             .all()
         )
@@ -270,16 +278,42 @@ class ProcurementOrchestrator:
             for o in outcomes[:5]
         ]
 
+        failed_strategies = [
+            o.negotiation_strategy_used
+            for o in outcomes
+            if not o.negotiation_succeeded and o.negotiation_strategy_used
+        ]
+        successful_strategies = [
+            o.negotiation_strategy_used
+            for o in outcomes
+            if o.negotiation_succeeded and o.negotiation_strategy_used
+        ]
+
         leverage_points = [
             f"Historical hidden costs average ₹{avg_hidden:,.0f} per order across {len(outcomes)} verified transactions.",
             f"Competing benchmark quotations available within {vendor.category}.",
             f"Payment terms ({quotation.payment_terms}) can be structured around quality acceptance milestones.",
         ]
+        if failed_strategies:
+            leverage_points.insert(
+                0,
+                f"Avoid repeating previously failed approach: '{failed_strategies[0]}' led to cost/SLA slippage.",
+            )
+        if successful_strategies:
+            leverage_points.append(
+                f"Proven winning tactic with {vendor.name}: '{successful_strategies[0]}'."
+            )
+
         talking_points = [
             f"Anchor at ₹{target_price:,.0f} net landed price with zero-cost defect replacement SLA.",
             "Tie 20% final payment release to incoming QC inspection pass.",
             "Reference historical delivery variance and include a 1.5%/week late-delivery credit.",
         ]
+        if failed_strategies:
+            talking_points.insert(
+                0,
+                f"Explicitly reject verbal assurances (prior '{failed_strategies[0]}' failed); require written SLA escrow.",
+            )
         objections = [
             "Supplier may cite raw material inflation to resist price reduction.",
             "Supplier may push back on defect-rework liability caps.",
