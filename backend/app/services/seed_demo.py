@@ -1,441 +1,190 @@
 from datetime import datetime, timedelta, timezone
 from sqlalchemy.orm import Session
 
-from app.models.procurement import (
+from app.models.engineering import (
+    ArchitecturalDecision,
     AuditLog,
-    BenchmarkRun,
-    Commitment,
-    ProcurementOutcome,
-    ProcurementRequest,
-    Quotation,
-    Vendor,
+    ChangeReview,
+    EngineeringIncident,
+    Repository,
 )
-from app.services.cost_engine import compute_vendor_metrics
+from app.services.regression_engine import compute_repo_stability
 
 
 def seed_demo_workspace(db: Session, org_id: str, force_reset: bool = False) -> dict:
     """
-    Seed clearly labelled synthetic demonstration data for the 3-stage NEGOTIA AI demo:
-    Stage 1: Hidden Cost Problem (Supplier A ₹45k + ₹14k = ₹59k vs Supplier B ₹48k + ₹1k = ₹49k)
-    Stage 2: Experience Retention
-    Stage 3: Adaptive Vendor Rehabilitation
+    Seed the synthetic DEVTRACE AI live demonstration workspace:
+    - Historical Incident: Cross-org IDOR via client-supplied X-Org-Id header.
+    - Verified Remediation: Bind org_id to authenticated AuthContext + regression test.
+    - PR #204 (Vulnerable): New billing export endpoint trusting X-Org-Id directly.
+    - PR #205 (Properly Protected): New audit export endpoint using Depends(get_auth_context).
     """
-    existing = db.query(Vendor).filter(Vendor.org_id == org_id, Vendor.is_demo.is_(True)).count()
+    existing = db.query(Repository).filter(Repository.org_id == org_id, Repository.is_demo.is_(True)).count()
     if existing > 0 and not force_reset:
-        return {"seeded": False, "message": "Demo data already present."}
+        return {"seeded": False, "message": "Demo workspace already present."}
 
     if force_reset:
-        db.query(Quotation).filter(Quotation.org_id == org_id, Quotation.is_demo.is_(True)).delete()
-        db.query(Commitment).filter(Commitment.org_id == org_id, Commitment.is_demo.is_(True)).delete()
-        db.query(ProcurementOutcome).filter(
-            ProcurementOutcome.org_id == org_id, ProcurementOutcome.is_demo.is_(True)
+        db.query(ChangeReview).filter(ChangeReview.org_id == org_id, ChangeReview.is_demo.is_(True)).delete()
+        db.query(EngineeringIncident).filter(
+            EngineeringIncident.org_id == org_id, EngineeringIncident.is_demo.is_(True)
         ).delete()
-        db.query(ProcurementRequest).filter(
-            ProcurementRequest.org_id == org_id, ProcurementRequest.is_demo.is_(True)
+        db.query(ArchitecturalDecision).filter(
+            ArchitecturalDecision.org_id == org_id, ArchitecturalDecision.is_demo.is_(True)
         ).delete()
-        db.query(Vendor).filter(Vendor.org_id == org_id, Vendor.is_demo.is_(True)).delete()
+        db.query(Repository).filter(Repository.org_id == org_id, Repository.is_demo.is_(True)).delete()
         db.commit()
 
     now = datetime.now(timezone.utc)
 
-    vendors = [
-        Vendor(
-            id=f"{org_id}-vendor-a",
-            org_id=org_id,
-            name="Apex Precision Components (Supplier A)",
-            category="CNC Machined Assemblies",
-            reliability_score=0.42,
-            on_time_rate=0.50,
-            quality_acceptance_rate=0.50,
-            rehabilitation_status="flagged",
-            notes="[SYNTHETIC DEMO] Lowest upfront bidder with historical rework and late-delivery penalties.",
-            is_demo=True,
-        ),
-        Vendor(
-            id=f"{org_id}-vendor-b",
-            org_id=org_id,
-            name="Bharat Industrial Works (Supplier B)",
-            category="CNC Machined Assemblies",
-            reliability_score=0.95,
-            on_time_rate=1.0,
-            quality_acceptance_rate=1.0,
-            rehabilitation_status="stable",
-            notes="[SYNTHETIC DEMO] Consistent on-time delivery and minimal post-delivery variance.",
-            is_demo=True,
-        ),
-        Vendor(
-            id=f"{org_id}-vendor-c",
-            org_id=org_id,
-            name="Crestline Alloys (Supplier C)",
-            category="CNC Machined Assemblies",
-            reliability_score=0.88,
-            on_time_rate=0.90,
-            quality_acceptance_rate=0.95,
-            rehabilitation_status="stable",
-            notes="[SYNTHETIC DEMO] Premium pricing with dependable quality and minor freight surcharges.",
-            is_demo=True,
-        ),
-    ]
-    db.add_all(vendors)
-
-    req_main = ProcurementRequest(
-        id=f"{org_id}-req-demo-1",
+    repo_core = Repository(
+        id=f"{org_id}-repo-core-api",
         org_id=org_id,
-        title="Q4 Precision Valve Housing Batch (500 Units) [Demo]",
-        category="CNC Machined Assemblies",
-        quantity=500,
-        budget_limit=55000.0,
-        delivery_deadline_days=14,
-        status="awaiting_approval",
-        recommended_vendor_id=f"{org_id}-vendor-b",
-        created_by="previous-manager-ananya",
+        name="acme-core-api",
+        full_name="acme-corp/acme-core-api",
+        language="Python / FastAPI",
+        source_type="demo",
+        stability_score=0.68,
+        regression_rate=0.33,
+        rehabilitation_status="rehabilitated",
+        notes="[SYNTHETIC DEMO] Core multi-tenant API service.",
         is_demo=True,
-        created_at=now - timedelta(hours=2),
     )
-    db.add(req_main)
+    repo_billing = Repository(
+        id=f"{org_id}-repo-billing-svc",
+        org_id=org_id,
+        name="acme-billing-service",
+        full_name="acme-corp/acme-billing-service",
+        language="Python / FastAPI",
+        source_type="demo",
+        stability_score=0.88,
+        regression_rate=0.10,
+        rehabilitation_status="stable",
+        notes="[SYNTHETIC DEMO] Invoice and tenant billing export microservice.",
+        is_demo=True,
+    )
+    db.add_all([repo_core, repo_billing])
 
-    quotations = [
-        Quotation(
-            id=f"{org_id}-q-a1",
+    incidents = [
+        EngineeringIncident(
+            id=f"{org_id}-inc-idor-01",
             org_id=org_id,
-            request_id=req_main.id,
-            vendor_id=f"{org_id}-vendor-a",
-            quoted_price=45000.0,
-            shipping_cost=0.0,
-            additional_charges=0.0,
-            confirmed_discount=0.0,
-            delivery_days=12,
-            warranty_months=12,
-            payment_terms="50% Advance, 50% on Dispatch",
-            replacement_policy="14-day inspection window; buyer bears return freight",
-            notes="[SYNTHETIC DEMO] Aggressive upfront pricing; standard 12-month warranty.",
-            source_type="csv",
-            is_demo=True,
-        ),
-        Quotation(
-            id=f"{org_id}-q-b1",
-            org_id=org_id,
-            request_id=req_main.id,
-            vendor_id=f"{org_id}-vendor-b",
-            quoted_price=48000.0,
-            shipping_cost=0.0,
-            additional_charges=0.0,
-            confirmed_discount=0.0,
-            delivery_days=12,
-            warranty_months=18,
-            payment_terms="Net 30",
-            replacement_policy="Zero-cost 48-hour defect replacement",
-            notes="[SYNTHETIC DEMO] Includes CMM inspection certificate and 18-month warranty.",
-            source_type="pdf",
-            is_demo=True,
-        ),
-        Quotation(
-            id=f"{org_id}-q-c1",
-            org_id=org_id,
-            request_id=req_main.id,
-            vendor_id=f"{org_id}-vendor-c",
-            quoted_price=52000.0,
-            shipping_cost=0.0,
-            additional_charges=0.0,
-            confirmed_discount=0.0,
-            delivery_days=14,
-            warranty_months=24,
-            payment_terms="Net 45",
-            replacement_policy="Full 24-month replacement SLA",
-            notes="[SYNTHETIC DEMO] Premium alloy grade with extended Net 45 terms.",
-            source_type="manual",
-            is_demo=True,
-        ),
-    ]
-    db.add_all(quotations)
-
-    # Historical verified outcomes producing exact ₹14,000 / ₹1,000 / ₹2,000 hidden cost averages
-    outcomes = [
-        ProcurementOutcome(
-            id=f"{org_id}-out-a-hist1",
-            org_id=org_id,
-            vendor_id=f"{org_id}-vendor-a",
-            quoted_price=44000.0,
-            final_price=58000.0,
-            promised_delivery_days=12,
-            actual_delivery_days=21,
-            quality_accepted=False,
-            additional_expenses=2000.0,
-            rework_cost=8000.0,
-            delivery_delay_cost=4000.0,
-            negotiation_strategy_used="Price-only discount push without SLA penalty",
-            negotiation_succeeded=False,
-            human_decision="verified",
-            verified_by="previous-manager-ananya",
-            notes="[SYNTHETIC DEMO] 18% batch tolerance failure caused ₹8,000 rework and 9-day line delay.",
-            is_demo=True,
-            created_at=now - timedelta(days=90),
-        ),
-        ProcurementOutcome(
-            id=f"{org_id}-out-a-hist2",
-            org_id=org_id,
-            vendor_id=f"{org_id}-vendor-a",
-            quoted_price=45000.0,
-            final_price=59000.0,
-            promised_delivery_days=12,
-            actual_delivery_days=19,
-            quality_accepted=False,
-            additional_expenses=2000.0,
-            rework_cost=8000.0,
-            delivery_delay_cost=4000.0,
-            negotiation_strategy_used="Verbal delivery assurance without escrow",
-            negotiation_succeeded=False,
-            human_decision="verified",
-            verified_by="previous-manager-ananya",
-            notes="[SYNTHETIC DEMO] Repeat surface-finish rejection; ₹14,000 total hidden overrun.",
+            repo_id=repo_core.id,
+            component_path="backend/app/api/tenant_routes.py",
+            title="Cross-Organisation IDOR via Unauthenticated X-Org-Id Header",
+            incident_type="security",
+            severity="critical",
+            pattern_key="idor_unauthenticated_org_header",
+            root_cause=(
+                "Endpoint accepted client-supplied X-Org-Id header without verifying signed Bearer "
+                "session token membership, allowing cross-tenant data access."
+            ),
+            affected_pattern="org_id: str = Header(alias='X-Org-Id')",
+            failed_fix_attempted="Regex-only validation on X-Org-Id header format (still allowed spoofing valid org IDs)",
+            verified_fix=(
+                "Bind organisation identity to HMAC-signed AuthContext (Depends(get_auth_context)) "
+                "and reject mismatched X-Org-Id headers with 403 Forbidden."
+            ),
+            regression_test_name="test_cross_org_header_spoofing_blocked_403",
+            feedback_status="resolved",
+            verified_by="priya-sec-lead",
             is_demo=True,
             created_at=now - timedelta(days=45),
         ),
-        ProcurementOutcome(
-            id=f"{org_id}-out-b-hist1",
+        EngineeringIncident(
+            id=f"{org_id}-inc-sql-02",
             org_id=org_id,
-            vendor_id=f"{org_id}-vendor-b",
-            quoted_price=47500.0,
-            final_price=48500.0,
-            promised_delivery_days=14,
-            actual_delivery_days=13,
-            quality_accepted=True,
-            additional_expenses=1000.0,
-            rework_cost=0.0,
-            delivery_delay_cost=0.0,
-            negotiation_strategy_used="SLA-backed Net 30 + CMM report requirement",
-            negotiation_succeeded=True,
-            human_decision="verified",
-            verified_by="previous-manager-ananya",
-            notes="[SYNTHETIC DEMO] Delivered 1 day early; ₹1,000 minor palletization fee only.",
+            repo_id=repo_billing.id,
+            component_path="billing/reports/export_sql.py",
+            title="Dynamic f-string SQL Query in Monthly Ledger Export",
+            incident_type="security",
+            severity="high",
+            pattern_key="raw_sql_interpolation",
+            root_cause="Filter parameter interpolated directly into SQL string via f-string.",
+            affected_pattern="session.execute(f'SELECT * FROM ledger WHERE org={org}')",
+            failed_fix_attempted="Escaping single quotes manually with .replace(\"'\", \"''\")",
+            verified_fix="Use SQLAlchemy parameterized bindparams.",
+            regression_test_name="test_parameterized_query_blocks_sqli",
+            feedback_status="resolved",
+            verified_by="priya-sec-lead",
             is_demo=True,
-            created_at=now - timedelta(days=60),
-        ),
-        ProcurementOutcome(
-            id=f"{org_id}-out-c-hist1",
-            org_id=org_id,
-            vendor_id=f"{org_id}-vendor-c",
-            quoted_price=51500.0,
-            final_price=53500.0,
-            promised_delivery_days=14,
-            actual_delivery_days=14,
-            quality_accepted=True,
-            additional_expenses=2000.0,
-            rework_cost=0.0,
-            delivery_delay_cost=0.0,
-            negotiation_strategy_used="Extended Net 45 payment terms trade-off",
-            negotiation_succeeded=True,
-            human_decision="verified",
-            verified_by="previous-manager-ananya",
-            notes="[SYNTHETIC DEMO] Zero defects; ₹2,000 specialized crate handling.",
-            is_demo=True,
-            created_at=now - timedelta(days=50),
+            created_at=now - timedelta(days=20),
         ),
     ]
-    db.add_all(outcomes)
+    db.add_all(incidents)
 
-    commitments = [
-        Commitment(
-            id=f"{org_id}-comm-a1",
+    adr = ArchitecturalDecision(
+        id=f"{org_id}-adr-001",
+        org_id=org_id,
+        repo_id=repo_core.id,
+        title="ADR-001: Mandatory Authenticated Org Context Binding",
+        context="Multi-tenant endpoints previously relied on client-supplied X-Org-Id headers.",
+        decision="All tenant-scoped routes must depend on get_auth_context and derive org_id from AuthContext.",
+        tradeoffs="Requires session token issuance in local dev/demo; eliminates entire class of IDORs.",
+        outcome_status="adopted",
+        created_by="priya-sec-lead",
+        is_demo=True,
+    )
+    db.add(adr)
+
+    reviews = [
+        ChangeReview(
+            id=f"{org_id}-pr-204",
             org_id=org_id,
-            vendor_id=f"{org_id}-vendor-a",
-            request_id=req_main.id,
-            commitment_type="delivery",
-            description="Guaranteed 12-day dispatch with zero tolerance defects",
-            promised_value="12 days / 0% defect",
-            due_date=(now - timedelta(days=30)).strftime("%Y-%m-%d"),
-            status="violated",
-            verified_value="19 days / 18% rework",
-            evidence_note="[SYNTHETIC DEMO] Verified receiving inspection report #QC-409.",
+            repo_id=repo_billing.id,
+            title="PR #204: Add Tenant Billing Export Endpoint [Vulnerable Regression]",
+            pr_number="PR-204",
+            author="alex-contractor",
+            component_path="billing/api/export_routes.py",
+            diff_content=(
+                "@router.get('/billing/export')\n"
+                "def export_tenant_invoices(x_org_id: str = Header(alias='X-Org-Id'), db: Session = Depends(get_db)):\n"
+                "    # Fast export using org header directly\n"
+                "    return db.query(Invoice).filter(Invoice.org_id == x_org_id).all()\n"
+            ),
+            status="pending_review",
+            risk_level="critical",
             is_demo=True,
+            created_at=now - timedelta(hours=1),
         ),
-        Commitment(
-            id=f"{org_id}-comm-b1",
+        ChangeReview(
+            id=f"{org_id}-pr-205",
             org_id=org_id,
-            vendor_id=f"{org_id}-vendor-b",
-            request_id=req_main.id,
-            commitment_type="quality",
-            description="CMM dimensional inspection report included with every lot",
-            promised_value="100% CMM pass",
-            due_date=(now - timedelta(days=45)).strftime("%Y-%m-%d"),
-            status="fulfilled",
-            verified_value="100% pass (13 days)",
-            evidence_note="[SYNTHETIC DEMO] Verified incoming QA log #QA-882.",
+            repo_id=repo_core.id,
+            title="PR #205: Add Audit Trail Export Endpoint [Properly Protected]",
+            pr_number="PR-205",
+            author="maya-new-engineer",
+            component_path="core/api/audit_export.py",
+            diff_content=(
+                "@router.get('/audit/export')\n"
+                "def export_audit_trail(auth: AuthContext = Depends(get_auth_context), db: Session = Depends(get_db)):\n"
+                "    # Scoped strictly via authenticated session context\n"
+                "    return db.query(AuditLog).filter(AuditLog.org_id == auth.org_id).all()\n"
+            ),
+            status="pending_review",
+            risk_level="low",
             is_demo=True,
-        ),
-        Commitment(
-            id=f"{org_id}-comm-c1",
-            org_id=org_id,
-            vendor_id=f"{org_id}-vendor-c",
-            request_id=req_main.id,
-            commitment_type="warranty",
-            description="24-month replacement SLA on structural alloy fatigue",
-            promised_value="24 months",
-            due_date=(now + timedelta(days=14)).strftime("%Y-%m-%d"),
-            status="pending",
-            evidence_note="Active warranty coverage.",
-            is_demo=True,
+            created_at=now,
         ),
     ]
-    db.add_all(commitments)
+    db.add_all(reviews)
 
-    # Refresh vendor metrics deterministically
     db.flush()
-    for v in vendors:
-        v_outs = [o for o in outcomes if o.vendor_id == v.id]
-        m = compute_vendor_metrics(v_outs)
-        v.reliability_score = float(m["reliability_score"])
-        v.on_time_rate = float(m["on_time_rate"])
-        v.quality_acceptance_rate = float(m["quality_acceptance_rate"])
-        v.rehabilitation_status = str(m["rehabilitation_status"])
+    for repo in [repo_core, repo_billing]:
+        r_incs = [i for i in incidents if i.repo_id == repo.id]
+        m = compute_repo_stability(r_incs)
+        repo.stability_score = float(m["stability_score"])
+        repo.regression_rate = float(m["regression_rate"])
+        repo.rehabilitation_status = str(m["rehabilitation_status"])
 
     db.add(
         AuditLog(
             org_id=org_id,
             actor="system",
-            action="seed_demo_workspace",
+            action="seed_devtrace_demo",
             entity_type="organization",
             entity_id=org_id,
-            details_json='{"stage": 1, "synthetic": true}',
+            details_json='{"synthetic": true}',
         )
     )
     db.commit()
-    return {"seeded": True, "request_id": req_main.id, "vendors": len(vendors)}
-
-
-def apply_rehabilitation_stage(db: Session, org_id: str) -> dict:
-    """
-    Stage 3 Demo Trigger: Introduce 2 recent verified clean outcomes for Supplier A
-    demonstrating process overhaul, then create a follow-up procurement request.
-    """
-    now = datetime.now(timezone.utc)
-    vendor_a = db.query(Vendor).filter(Vendor.id == f"{org_id}-vendor-a").first()
-    if not vendor_a:
-        seed_demo_workspace(db, org_id)
-        vendor_a = db.query(Vendor).filter(Vendor.id == f"{org_id}-vendor-a").first()
-
-    new_outcomes = [
-        ProcurementOutcome(
-            id=f"{org_id}-out-a-rehab-{int(now.timestamp())}-1",
-            org_id=org_id,
-            vendor_id=vendor_a.id,
-            quoted_price=45000.0,
-            final_price=45000.0,
-            promised_delivery_days=12,
-            actual_delivery_days=11,
-            quality_accepted=True,
-            additional_expenses=0.0,
-            rework_cost=0.0,
-            delivery_delay_cost=0.0,
-            negotiation_strategy_used="ISO-9001 audited pilot with milestone escrow",
-            negotiation_succeeded=True,
-            human_decision="verified",
-            verified_by="new-manager-rohan",
-            notes="[SYNTHETIC DEMO] Post-rehabilitation pilot order: 100% QC pass, delivered 1 day early.",
-            is_demo=True,
-            created_at=now - timedelta(days=10),
-        ),
-        ProcurementOutcome(
-            id=f"{org_id}-out-a-rehab-{int(now.timestamp())}-2",
-            org_id=org_id,
-            vendor_id=vendor_a.id,
-            quoted_price=45000.0,
-            final_price=45000.0,
-            promised_delivery_days=12,
-            actual_delivery_days=12,
-            quality_accepted=True,
-            additional_expenses=0.0,
-            rework_cost=0.0,
-            delivery_delay_cost=0.0,
-            negotiation_strategy_used="SLA-backed repeat order",
-            negotiation_succeeded=True,
-            human_decision="verified",
-            verified_by="new-manager-rohan",
-            notes="[SYNTHETIC DEMO] Second consecutive zero-defect, on-time delivery after CNC line upgrade.",
-            is_demo=True,
-            created_at=now - timedelta(days=2),
-        ),
-    ]
-    db.add_all(new_outcomes)
-    db.flush()
-
-    all_a_outcomes = (
-        db.query(ProcurementOutcome)
-        .filter(ProcurementOutcome.org_id == org_id, ProcurementOutcome.vendor_id == vendor_a.id)
-        .all()
-    )
-    m = compute_vendor_metrics(all_a_outcomes)
-    vendor_a.reliability_score = float(m["reliability_score"])
-    vendor_a.on_time_rate = float(m["on_time_rate"])
-    vendor_a.quality_acceptance_rate = float(m["quality_acceptance_rate"])
-    vendor_a.rehabilitation_status = str(m["rehabilitation_status"])
-
-    # Create follow-up request with same quotations to observe recommendation shift
-    rehab_req_id = f"{org_id}-req-demo-rehab"
-    existing_req = db.query(ProcurementRequest).filter(ProcurementRequest.id == rehab_req_id).first()
-    if not existing_req:
-        req2 = ProcurementRequest(
-            id=rehab_req_id,
-            org_id=org_id,
-            title="Q1 Precision Valve Housing Re-Order (Post-Rehabilitation) [Demo]",
-            category="CNC Machined Assemblies",
-            quantity=500,
-            budget_limit=55000.0,
-            delivery_deadline_days=14,
-            status="awaiting_approval",
-            created_by="new-manager-rohan",
-            is_demo=True,
-            created_at=now,
-        )
-        db.add(req2)
-        db.add_all(
-            [
-                Quotation(
-                    id=f"{org_id}-q-rehab-a",
-                    org_id=org_id,
-                    request_id=rehab_req_id,
-                    vendor_id=f"{org_id}-vendor-a",
-                    quoted_price=45000.0,
-                    delivery_days=12,
-                    warranty_months=12,
-                    payment_terms="Net 30",
-                    notes="[SYNTHETIC DEMO] Upgraded 12-month warranty & Net 30 post-rehabilitation.",
-                    source_type="csv",
-                    is_demo=True,
-                ),
-                Quotation(
-                    id=f"{org_id}-q-rehab-b",
-                    org_id=org_id,
-                    request_id=rehab_req_id,
-                    vendor_id=f"{org_id}-vendor-b",
-                    quoted_price=48000.0,
-                    delivery_days=12,
-                    warranty_months=18,
-                    payment_terms="Net 30",
-                    notes="[SYNTHETIC DEMO] Standard quote.",
-                    source_type="pdf",
-                    is_demo=True,
-                ),
-                Quotation(
-                    id=f"{org_id}-q-rehab-c",
-                    org_id=org_id,
-                    request_id=rehab_req_id,
-                    vendor_id=f"{org_id}-vendor-c",
-                    quoted_price=52000.0,
-                    delivery_days=14,
-                    warranty_months=24,
-                    payment_terms="Net 45",
-                    notes="[SYNTHETIC DEMO] Standard quote.",
-                    source_type="manual",
-                    is_demo=True,
-                ),
-            ]
-        )
-
-    db.commit()
-    return {
-        "rehabilitated_vendor_id": vendor_a.id,
-        "new_status": vendor_a.rehabilitation_status,
-        "new_reliability_score": vendor_a.reliability_score,
-        "follow_up_request_id": rehab_req_id,
-    }
+    return {"seeded": True, "repositories": 2, "reviews": 2, "incidents": 2}

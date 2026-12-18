@@ -1,27 +1,9 @@
-export interface CostAssumption {
-  label: string;
-  amount_inr: number;
-  category: 'confirmed_cost' | 'historical_observation' | 'future_estimate' | 'confirmed_discount';
-  rationale: string;
-}
-
-export interface TCOBreakdown {
-  vendor_id: string;
-  vendor_name: string;
-  quoted_price: number;
-  shipping_cost: number;
-  additional_charges: number;
-  historical_rework_cost: number;
-  historical_delay_cost: number;
-  expected_replacement_cost: number;
-  confirmed_discount: number;
-  total_historical_hidden_cost: number;
-  total_adjusted_cost: number;
-  price_rank: number;
-  tco_rank: number;
-  reliability_score: number;
-  rehabilitation_status: string;
-  assumptions: CostAssumption[];
+export interface StaticFinding {
+  pattern_key: string;
+  severity: 'low' | 'medium' | 'high' | 'critical';
+  classification: 'confirmed_pattern' | 'suspected_regression';
+  summary: string;
+  recommended_test: string;
 }
 
 export interface MemoryEvidenceItem {
@@ -47,56 +29,54 @@ export interface MemoryTransparencyPayload {
   abstention_reason: string | null;
 }
 
-export interface DecisionRecommendation {
-  request_id: string;
-  request_title: string;
-  cheapest_quoted_vendor_id: string;
-  cheapest_quoted_vendor_name: string;
-  recommended_vendor_id: string | null;
-  recommended_vendor_name: string | null;
-  estimated_savings_vs_cheapest_inr: number;
+export interface ChangeReviewAnalysis {
+  review_id: string;
+  repo_id: string;
+  repo_name: string;
+  title: string;
+  component_path: string;
+  status: string;
+  verdict: 'regression_flagged' | 'properly_protected' | 'clean' | 'insufficient_evidence';
+  risk_level: 'low' | 'medium' | 'high' | 'critical';
   human_approval_required: boolean;
-  approval_status: string;
   executive_summary: string;
-  key_risks: string[];
+  static_findings: StaticFinding[];
+  avoid_failed_fixes: string[];
+  recommended_regression_tests: string[];
   preventive_actions: string[];
-  tco_comparisons: TCOBreakdown[];
   memory_transparency: MemoryTransparencyPayload;
 }
 
-export interface VendorSummary {
+export interface RepositorySummary {
   id: string;
   org_id: string;
   name: string;
-  category: string;
-  reliability_score: number;
-  on_time_rate: number;
-  quality_acceptance_rate: number;
+  full_name: string;
+  language: string;
+  source_type: string;
+  stability_score: number;
+  regression_rate: number;
   rehabilitation_status: string;
   notes: string;
   is_demo: boolean;
-  total_outcomes: number;
-  avg_hidden_cost_inr: number;
+  total_incidents: number;
 }
 
-export interface NegotiationStrategyOut {
-  vendor_id: string;
-  vendor_name: string;
-  quoted_price: number;
-  recommended_target_price: number;
-  fallback_price: number;
-  leverage_points: string[];
-  talking_points: string[];
-  anticipated_objections: string[];
-  historical_strategies_replayed: Array<{
-    outcome_id: string;
-    strategy: string;
-    succeeded: boolean;
-    quoted_price: number;
-    final_price: number;
-    notes: string;
+export interface DecisionStudioOut {
+  repo_id: string;
+  repo_name: string;
+  title: string;
+  recommended_approach: string;
+  failed_approaches_to_avoid: string[];
+  architectural_constraints: string[];
+  suggested_regression_tests: string[];
+  historical_adrs_recalled: Array<{
+    id: string;
+    title: string;
+    decision: string;
+    tradeoffs: string;
+    outcome_status: string;
   }>;
-  draft_email: string;
   human_approval_required: boolean;
   memory_evidence: MemoryEvidenceItem[];
 }

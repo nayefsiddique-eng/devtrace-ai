@@ -8,9 +8,9 @@ export function SettingsPage() {
   const { data: settings } = useQuery({ queryKey: ['settings'], queryFn: api.getSettings });
   const { data: health } = useQuery({ queryKey: ['health'], queryFn: api.health });
   const [orgInput, setOrgInput] = useState(getOrgId());
-  const [roleInput, setRoleInput] = useState<'procurement_lead' | 'viewer'>(getRole());
+  const [roleInput, setRoleInput] = useState<'engineering_lead' | 'viewer'>(getRole());
 
-  const handleOrgSwitch = (e: React.FormEvent) => {
+  const handleApply = (e: React.FormEvent) => {
     e.preventDefault();
     if (!orgInput.trim()) return;
     setOrgId(orgInput.trim());
@@ -23,14 +23,13 @@ export function SettingsPage() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <div className="bg-white border border-[#E2E6E9] rounded-lg p-5 space-y-4">
           <div className="flex items-center gap-2 border-b border-[#E2E6E9] pb-3">
-            <Building className="w-4 h-4 text-[#159A78]" />
-            <h2 className="text-sm font-semibold">Organisation Isolation &amp; Institutional Memory</h2>
+            <Building className="w-4 h-4 text-[#3B82F6]" />
+            <h2 className="text-sm font-semibold">Workspace Session &amp; RBAC</h2>
           </div>
           <p className="text-xs text-[#68737D]">
-            Switch organisation ID to verify strict memory bank isolation, or keep the current organisation
-            while changing managers to demonstrate institutional memory retention.
+            Self-service demo sessions are restricted to synthetic demo workspaces (`org-acme-engineering` or `org-demo-*`).
           </p>
-          <form onSubmit={handleOrgSwitch} className="flex flex-wrap gap-2">
+          <form onSubmit={handleApply} className="flex flex-wrap gap-2">
             <input
               value={orgInput}
               onChange={(e) => setOrgInput(e.target.value)}
@@ -38,10 +37,10 @@ export function SettingsPage() {
             />
             <select
               value={roleInput}
-              onChange={(e) => setRoleInput(e.target.value as 'procurement_lead' | 'viewer')}
+              onChange={(e) => setRoleInput(e.target.value as 'engineering_lead' | 'viewer')}
               className="text-xs border border-[#E2E6E9] rounded px-2.5 py-2 bg-[#F6F7F5]"
             >
-              <option value="procurement_lead">procurement_lead</option>
+              <option value="engineering_lead">engineering_lead</option>
               <option value="viewer">viewer (Read-Only)</option>
             </select>
             <button
@@ -55,7 +54,7 @@ export function SettingsPage() {
 
         <div className="bg-white border border-[#E2E6E9] rounded-lg p-5 space-y-3 text-xs">
           <div className="flex items-center gap-2 border-b border-[#E2E6E9] pb-3">
-            <Server className="w-4 h-4 text-[#159A78]" />
+            <Server className="w-4 h-4 text-[#3B82F6]" />
             <h2 className="text-sm font-semibold">Integration Health</h2>
           </div>
           <div className="flex justify-between">
@@ -74,7 +73,7 @@ export function SettingsPage() {
             <span className="text-[#68737D]">LLM Provider:</span>
             <span className="font-mono-num">
               {settings?.llm_provider} ({settings?.llm_model}) ·{' '}
-              {settings?.llm_configured ? 'Key Configured' : 'Deterministic Mode'}
+              {settings?.llm_configured ? 'Configured' : 'Deterministic Mode'}
             </span>
           </div>
         </div>
@@ -82,8 +81,8 @@ export function SettingsPage() {
 
       <div className="bg-white border border-[#E2E6E9] rounded-lg overflow-hidden">
         <div className="px-5 py-3 border-b border-[#E2E6E9] flex items-center gap-2">
-          <Shield className="w-4 h-4 text-[#159A78]" />
-          <h3 className="text-sm font-semibold">Security &amp; Decision Audit Log</h3>
+          <Shield className="w-4 h-4 text-[#3B82F6]" />
+          <h3 className="text-sm font-semibold">Security &amp; Review Audit Log</h3>
         </div>
         <div className="divide-y divide-[#E2E6E9] max-h-72 overflow-y-auto">
           {(settings?.audit_logs || []).map((a: any) => (

@@ -12,6 +12,7 @@ __pycache__/
 *.so
 .Python
 backend/.venv/
+backend/.venv-hindsight/
 venv/
 .pytest_cache/
 .mypy_cache/

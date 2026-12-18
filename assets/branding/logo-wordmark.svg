@@ -1,9 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="420" height="88" viewBox="0 0 420 88" fill="none">
   <rect width="420" height="88" rx="10" fill="#101418"/>
   <rect x="1" y="1" width="418" height="86" rx="9" stroke="#222B35" stroke-width="1.5"/>
-  <rect x="22" y="18" width="52" height="52" rx="10" fill="#181E24" stroke="#159A78" stroke-width="1.8"/>
-  <path d="M35 56V32L48 46L61 32V56" stroke="#159A78" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="48" cy="56" r="2.5" fill="#F6F7F5"/>
-  <text x="92" y="46" fill="#F6F7F5" font-family="Inter, system-ui, sans-serif" font-size="26" font-weight="700" letter-spacing="-0.4">NEGOTIA <tspan fill="#159A78">AI</tspan></text>
-  <text x="92" y="66" fill="#8B95A1" font-family="Inter, system-ui, sans-serif" font-size="11" font-weight="500" letter-spacing="1.4">PERSISTENT PROCUREMENT INTELLIGENCE</text>
+  <rect x="22" y="18" width="52" height="52" rx="10" fill="#181E24" stroke="#3B82F6" stroke-width="1.8"/>
+  <path d="M38 32V56M38 44H52L61 35M52 44L61 53" stroke="#3B82F6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="61" cy="35" r="2.5" fill="#159A78"/>
+  <circle cx="61" cy="53" r="2.5" fill="#F6F7F5"/>
+  <text x="92" y="46" fill="#F6F7F5" font-family="Inter, system-ui, sans-serif" font-size="26" font-weight="700" letter-spacing="-0.4">DEVTRACE <tspan fill="#3B82F6">AI</tspan></text>
+  <text x="92" y="66" fill="#8B95A1" font-family="Inter, system-ui, sans-serif" font-size="11" font-weight="500" letter-spacing="1.4">ENGINEERING MEMORY &amp; REGRESSION GUARD</text>
 </svg>

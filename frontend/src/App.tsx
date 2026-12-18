@@ -4,28 +4,28 @@ import { AnimatePresence, motion } from 'framer-motion';
 import {
   BarChart3,
   Brain,
-  Building2,
-  ClipboardCheck,
-  FileSpreadsheet,
-  Handshake,
+  Compass,
+  GitBranch,
+  GitPullRequest,
   History,
   LayoutDashboard,
   Menu,
   Settings,
+  ShieldAlert,
   UserCheck,
   X,
 } from 'lucide-react';
 import { BrandLogo } from './components/BrandLogo';
 import { BenchmarkLabPage } from './pages/BenchmarkLabPage';
-import { CommitmentsPage } from './pages/CommitmentsPage';
-import { HistoryPage } from './pages/HistoryPage';
+import { ChangeReviewPage } from './pages/ChangeReviewPage';
+import { EngineeringStudioPage } from './pages/EngineeringStudioPage';
+import { IncidentHistoryPage } from './pages/IncidentHistoryPage';
 import { LandingPage } from './pages/LandingPage';
 import { MemoryExplorerPage } from './pages/MemoryExplorerPage';
-import { NegotiationStudioPage } from './pages/NegotiationStudioPage';
 import { OverviewPage } from './pages/OverviewPage';
-import { QuotationsPage } from './pages/QuotationsPage';
+import { RegressionIntelligencePage } from './pages/RegressionIntelligencePage';
+import { RepositoriesPage } from './pages/RepositoriesPage';
 import { SettingsPage } from './pages/SettingsPage';
-import { VendorsPage } from './pages/VendorsPage';
 import { getOrgId } from './services/api';
 
 const queryClient = new QueryClient({
@@ -34,12 +34,12 @@ const queryClient = new QueryClient({
 
 const NAV_ITEMS = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard },
-  { id: 'quotations', label: 'Quotations', icon: FileSpreadsheet },
-  { id: 'vendors', label: 'Vendors', icon: Building2 },
-  { id: 'negotiation', label: 'Negotiation Studio', icon: Handshake },
-  { id: 'commitments', label: 'Commitments', icon: ClipboardCheck },
-  { id: 'history', label: 'Procurement History', icon: History },
-  { id: 'memory', label: 'Memory Intelligence', icon: Brain },
+  { id: 'repositories', label: 'Repositories', icon: GitBranch },
+  { id: 'review', label: 'Change Review', icon: GitPullRequest },
+  { id: 'studio', label: 'Engineering Studio', icon: Compass },
+  { id: 'regression', label: 'Regression Intelligence', icon: ShieldAlert },
+  { id: 'incidents', label: 'Incident History', icon: History },
+  { id: 'memory', label: 'Memory Explorer', icon: Brain },
   { id: 'benchmarks', label: 'Benchmark Lab', icon: BarChart3 },
   { id: 'settings', label: 'Settings', icon: Settings },
 ];
@@ -48,22 +48,22 @@ function WorkspaceShell({ onBackToLanding }: { onBackToLanding: () => void }) {
   const [activeTab, setActiveTab] = useState('overview');
   const [collapsed, setCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [manager, setManager] = useState('rohan-new-lead');
+  const [engineer, setEngineer] = useState('maya-new-engineer');
 
   const renderPage = () => {
     switch (activeTab) {
       case 'overview':
         return <OverviewPage onNavigate={setActiveTab} />;
-      case 'quotations':
-        return <QuotationsPage />;
-      case 'vendors':
-        return <VendorsPage />;
-      case 'negotiation':
-        return <NegotiationStudioPage />;
-      case 'commitments':
-        return <CommitmentsPage />;
-      case 'history':
-        return <HistoryPage />;
+      case 'repositories':
+        return <RepositoriesPage />;
+      case 'review':
+        return <ChangeReviewPage />;
+      case 'studio':
+        return <EngineeringStudioPage />;
+      case 'regression':
+        return <RegressionIntelligencePage />;
+      case 'incidents':
+        return <IncidentHistoryPage />;
       case 'memory':
         return <MemoryExplorerPage />;
       case 'benchmarks':
@@ -84,7 +84,6 @@ function WorkspaceShell({ onBackToLanding }: { onBackToLanding: () => void }) {
 
   return (
     <div className="min-h-screen flex bg-[#F6F7F5] text-[#18212B] overflow-x-hidden">
-      {/* Mobile Backdrop */}
       {mobileMenuOpen && (
         <div
           className="fixed inset-0 z-30 bg-black/50 lg:hidden"
@@ -93,7 +92,6 @@ function WorkspaceShell({ onBackToLanding }: { onBackToLanding: () => void }) {
         />
       )}
 
-      {/* Dark Obsidian Sidebar (Drawer on <lg, Rail on lg+) */}
       <aside
         className={`fixed inset-y-0 left-0 z-40 lg:static ${
           mobileMenuOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
@@ -103,17 +101,14 @@ function WorkspaceShell({ onBackToLanding }: { onBackToLanding: () => void }) {
       >
         <div className="h-14 px-4 flex items-center justify-between border-b border-[#181E24]">
           {(!collapsed || mobileMenuOpen) && (
-            <button
-              onClick={onBackToLanding}
-              className="cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#159A78] rounded"
-            >
+            <button onClick={onBackToLanding} className="cursor-pointer text-left">
               <BrandLogo dark />
             </button>
           )}
           <button
             onClick={() => setCollapsed(!collapsed)}
             aria-label="Toggle sidebar"
-            className="hidden lg:inline-flex p-1.5 rounded hover:bg-[#181E24] text-slate-400 hover:text-white cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#159A78]"
+            className="hidden lg:inline-flex p-1.5 rounded hover:bg-[#181E24] text-slate-400 hover:text-white cursor-pointer"
           >
             <Menu className="w-4 h-4" />
           </button>
@@ -134,13 +129,13 @@ function WorkspaceShell({ onBackToLanding }: { onBackToLanding: () => void }) {
               <button
                 key={item.id}
                 onClick={() => handleNavClick(item.id)}
-                className={`w-full flex items-center gap-3 px-3 py-2 rounded-md text-xs font-medium transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#159A78] ${
+                className={`w-full flex items-center gap-3 px-3 py-2 rounded-md text-xs font-medium transition cursor-pointer ${
                   active
-                    ? 'bg-[#181E24] text-white border-l-2 border-[#159A78]'
+                    ? 'bg-[#181E24] text-white border-l-2 border-[#3B82F6]'
                     : 'text-slate-400 hover:text-white hover:bg-[#181E24]/60'
                 }`}
               >
-                <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-[#159A78]' : ''}`} />
+                <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-[#3B82F6]' : ''}`} />
                 {(!collapsed || mobileMenuOpen) && <span className="truncate">{item.label}</span>}
               </button>
             );
@@ -155,7 +150,6 @@ function WorkspaceShell({ onBackToLanding }: { onBackToLanding: () => void }) {
         )}
       </aside>
 
-      {/* Main Content */}
       <div className="flex-1 flex flex-col min-w-0 overflow-x-hidden">
         <header className="h-14 bg-white border-b border-[#E2E6E9] px-4 lg:px-6 flex items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-2.5 min-w-0">
@@ -170,17 +164,16 @@ function WorkspaceShell({ onBackToLanding }: { onBackToLanding: () => void }) {
           </div>
 
           <div className="flex items-center gap-2 text-xs shrink-0">
-            <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded bg-[#F6F7F5] border border-[#E2E6E9] max-w-[200px] sm:max-w-none">
-              <UserCheck className="w-3.5 h-3.5 text-[#159A78] shrink-0" />
-              <span className="hidden sm:inline text-[#68737D]">Manager:</span>
+            <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded bg-[#F6F7F5] border border-[#E2E6E9]">
+              <UserCheck className="w-3.5 h-3.5 text-[#3B82F6] shrink-0" />
+              <span className="hidden sm:inline text-[#68737D]">Engineer:</span>
               <select
-                value={manager}
-                onChange={(e) => setManager(e.target.value)}
-                aria-label="Active procurement manager"
-                className="bg-transparent font-medium text-[#18212B] focus:outline-none cursor-pointer truncate max-w-[140px] sm:max-w-none"
+                value={engineer}
+                onChange={(e) => setEngineer(e.target.value)}
+                className="bg-transparent font-medium text-[#18212B] focus:outline-none cursor-pointer"
               >
-                <option value="rohan-new-lead">Rohan (New Hire)</option>
-                <option value="ananya-prev-lead">Ananya (Previous Lead)</option>
+                <option value="maya-new-engineer">Maya (New Hire)</option>
+                <option value="priya-sec-lead">Priya (Security Lead)</option>
               </select>
             </div>
           </div>

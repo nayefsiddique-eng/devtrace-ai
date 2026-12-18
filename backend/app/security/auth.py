@@ -13,14 +13,14 @@ from app.security.sanitizer import ORG_ID_PATTERN
 class AuthContext:
     user_id: str
     org_id: str
-    role: str  # procurement_lead | viewer
+    role: str  # engineering_lead | viewer
 
 
-def create_session_token(user_id: str, org_id: str, role: str = "procurement_lead") -> str:
+def create_session_token(user_id: str, org_id: str, role: str = "engineering_lead") -> str:
     if not ORG_ID_PATTERN.match(org_id):
         raise HTTPException(status_code=400, detail="Invalid organisation ID format.")
-    if role not in {"procurement_lead", "viewer"}:
-        raise HTTPException(status_code=400, detail="Invalid role.")
+    if role not in {"engineering_lead", "viewer"}:
+        raise HTTPException(status_code=400, detail="Invalid role. Must be engineering_lead or viewer.")
     settings = get_settings()
     payload = {
         "sub": user_id,
@@ -76,11 +76,6 @@ def get_auth_context(
     authorization: str | None = Header(default=None, alias="Authorization"),
     x_org_id: str | None = Header(default=None, alias="X-Org-Id"),
 ) -> AuthContext:
-    """
-    Enforce authenticated organisation membership.
-    - Requires a valid signed Bearer token.
-    - If X-Org-Id is also supplied, it MUST match the token's org_id (prevents IDOR / header spoofing).
-    """
     if not authorization or not authorization.startswith("Bearer "):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -99,9 +94,9 @@ def get_auth_context(
 
 
 def require_lead_role(ctx: AuthContext = Depends(get_auth_context)) -> AuthContext:
-    if ctx.role != "procurement_lead":
+    if ctx.role != "engineering_lead":
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Insufficient permissions: procurement_lead role required for binding decisions.",
+            detail="Insufficient permissions: engineering_lead role required.",
         )
     return ctx

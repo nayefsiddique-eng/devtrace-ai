@@ -1,51 +1,46 @@
 import json
 from datetime import datetime, timezone
 from uuid import uuid4
+import httpx
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
+from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.agents.llm_provider import LLMProvider
-from app.agents.orchestrator import ProcurementOrchestrator
+from app.agents.orchestrator import EngineeringOrchestrator
 from app.core.config import get_settings
 from app.core.database import get_db
 from app.memory.hindsight_service import HindsightService
-from app.models.procurement import (
+from app.models.engineering import (
+    ArchitecturalDecision,
     AuditLog,
     BenchmarkRun,
-    Commitment,
-    ProcurementOutcome,
-    ProcurementRequest,
-    Quotation,
-    Vendor,
+    ChangeReview,
+    EngineeringIncident,
+    Repository,
 )
-from app.schemas.procurement import (
-    ApprovalAction,
+from app.schemas.engineering import (
     BenchmarkExecuteRequest,
-    CounterfactualInput,
-    DecisionRecommendation,
+    ChangeReviewAnalysis,
+    ChangeReviewCreate,
+    DecisionStudioOut,
+    DecisionStudioRequest,
+    GitHubImportRequest,
     HealthOut,
-    NegotiationRequest,
-    NegotiationStrategyOut,
-    OutcomeCreate,
-    QuotationCreate,
-    RequestCreate,
+    IncidentCreate,
+    RepositoryOut,
+    ReviewApprovalAction,
     SessionOut,
     SessionRequest,
-    VendorOut,
 )
 from app.security.auth import AuthContext, create_session_token, get_auth_context, require_lead_role
-from app.security.sanitizer import (
-    redact_secrets,
-    sanitize_untrusted_text,
-    validate_upload_file,
-)
+from app.security.sanitizer import redact_secrets, sanitize_untrusted_text, validate_code_upload
 from app.services.benchmark_runner import load_scenarios, run_benchmark_suite
-from app.services.cost_engine import compute_recency_weighted_hidden_costs, compute_vendor_metrics
-from app.services.quotation_parser import parse_csv_quotations, parse_pdf_quotation
-from app.services.seed_demo import apply_rehabilitation_stage, seed_demo_workspace
+from app.services.regression_engine import compute_repo_stability
+from app.services.seed_demo import seed_demo_workspace
 
 router = APIRouter(prefix="/api")
-orchestrator = ProcurementOrchestrator()
+orchestrator = EngineeringOrchestrator()
 hindsight_svc = HindsightService()
 llm_provider = LLMProvider()
 
@@ -55,9 +50,7 @@ async def health_check(db: Session = Depends(get_db)):
     settings = get_settings()
     db_status = "ok"
     try:
-        db.execute(
-            __import__("sqlalchemy").text("SELECT 1")
-        )
+        db.execute(text("SELECT 1"))
     except Exception:
         db_status = "error"
 
@@ -75,114 +68,66 @@ async def health_check(db: Session = Depends(get_db)):
 
 @router.post("/auth/session", response_model=SessionOut)
 def create_auth_session(payload: SessionRequest):
-    """
-    Issue a signed session token.
-    Self-service role/org selection is strictly restricted to isolated synthetic
-    demo organisations when ALLOW_DEMO_AUTH=true. Arbitrary orgs cannot be claimed.
-    """
     settings = get_settings()
     if not settings.allow_demo_auth:
-        raise HTTPException(
-            status_code=403,
-            detail="Self-service demo session issuance is disabled in this environment.",
-        )
+        raise HTTPException(status_code=403, detail="Demo session issuance is disabled.")
     allowed_demo_orgs = {settings.default_org_id}
     if payload.org_id not in allowed_demo_orgs and not payload.org_id.startswith("org-demo-"):
         raise HTTPException(
             status_code=403,
-            detail="Self-service sessions are restricted to the synthetic demo workspace (org-acme-manufacturing or org-demo-*).",
+            detail="Self-service sessions are restricted to synthetic demo workspaces.",
         )
-    token = create_session_token(
-        user_id=payload.user_id,
-        org_id=payload.org_id,
-        role=payload.role,
-    )
-    return SessionOut(
-        access_token=token,
-        user_id=payload.user_id,
-        org_id=payload.org_id,
-        role=payload.role,
-    )
+    token = create_session_token(user_id=payload.user_id, org_id=payload.org_id, role=payload.role)
+    return SessionOut(access_token=token, user_id=payload.user_id, org_id=payload.org_id, role=payload.role)
 
 
 @router.get("/dashboard")
-async def get_dashboard(
-    auth: AuthContext = Depends(get_auth_context),
-    db: Session = Depends(get_db),
-):
+async def get_dashboard(auth: AuthContext = Depends(get_auth_context), db: Session = Depends(get_db)):
     org_id = auth.org_id
     seed_demo_workspace(db, org_id)
 
-    requests = db.query(ProcurementRequest).filter(ProcurementRequest.org_id == org_id).all()
-    vendors = db.query(Vendor).filter(Vendor.org_id == org_id).all()
-    outcomes = db.query(ProcurementOutcome).filter(ProcurementOutcome.org_id == org_id).all()
-    commitments = db.query(Commitment).filter(Commitment.org_id == org_id).all()
+    repos = db.query(Repository).filter(Repository.org_id == org_id).all()
+    reviews = db.query(ChangeReview).filter(ChangeReview.org_id == org_id).all()
+    incidents = db.query(EngineeringIncident).filter(EngineeringIncident.org_id == org_id).all()
     audits = (
-        db.query(AuditLog)
-        .filter(AuditLog.org_id == org_id)
-        .order_by(AuditLog.created_at.desc())
-        .limit(10)
-        .all()
+        db.query(AuditLog).filter(AuditLog.org_id == org_id).order_by(AuditLog.created_at.desc()).limit(10).all()
     )
 
-    total_spend = sum(o.final_price for o in outcomes)
-    total_hidden_discovered = sum(o.rework_cost + o.delivery_delay_cost + o.additional_expenses for o in outcomes)
-    avg_reliability = (
-        round(sum(v.reliability_score for v in vendors) / len(vendors), 3) if vendors else 0.0
-    )
-    unfulfilled = [c for c in commitments if c.status in {"violated", "overdue"}]
-    awaiting_approval = [r for r in requests if r.status == "awaiting_approval"]
-
-    # Compute potential savings across open/awaiting requests
-    potential_savings = 0.0
-    for req in requests:
-        if req.status in {"open", "awaiting_approval"}:
+    regressions_flagged = 0
+    for rev in reviews:
+        if rev.status == "pending_review":
             try:
-                rec = await orchestrator.evaluate_request(db, org_id, req.id)
-                potential_savings += rec.estimated_savings_vs_cheapest_inr
+                analysis = await orchestrator.analyze_change_review(db, org_id, rev.id)
+                if analysis.verdict == "regression_flagged":
+                    regressions_flagged += 1
             except Exception:
                 pass
 
     hs = await hindsight_svc.check_health()
-
     return {
         "org_id": org_id,
         "kpis": {
-            "total_procurement_expenditure_inr": round(total_spend, 2),
-            "potential_savings_opportunities_inr": round(potential_savings, 2),
-            "hidden_costs_discovered_inr": round(total_hidden_discovered, 2),
-            "average_supplier_reliability": avg_reliability,
-            "active_negotiations_count": len(awaiting_approval),
-            "unfulfilled_commitments_count": len(unfulfilled),
-            "verified_outcomes_count": len(outcomes),
+            "connected_repositories": len(repos),
+            "reviewed_changes": len(reviews),
+            "historical_incidents": len(incidents),
+            "potential_regressions_flagged": regressions_flagged,
+            "verified_fixes": sum(1 for i in incidents if i.feedback_status == "resolved"),
+            "pending_reviews": sum(1 for r in reviews if r.status == "pending_review"),
         },
         "hindsight": {
             "bank_id": hindsight_svc.get_bank_id(org_id),
             "connected": hs["connected"],
         },
-        "vendors": [
-            {
-                "id": v.id,
-                "name": v.name,
-                "reliability_score": v.reliability_score,
-                "on_time_rate": v.on_time_rate,
-                "quality_acceptance_rate": v.quality_acceptance_rate,
-                "rehabilitation_status": v.rehabilitation_status,
-                "is_demo": v.is_demo,
-            }
-            for v in vendors
-        ],
-        "recent_requests": [
+        "repositories": [
             {
                 "id": r.id,
-                "title": r.title,
-                "category": r.category,
-                "budget_limit": r.budget_limit,
-                "status": r.status,
+                "name": r.name,
+                "stability_score": r.stability_score,
+                "regression_rate": r.regression_rate,
+                "rehabilitation_status": r.rehabilitation_status,
                 "is_demo": r.is_demo,
-                "created_at": r.created_at.isoformat() if r.created_at else None,
             }
-            for r in sorted(requests, key=lambda x: x.created_at or datetime.now(timezone.utc), reverse=True)
+            for r in repos
         ],
         "recent_activity": [
             {
@@ -198,28 +143,115 @@ async def get_dashboard(
     }
 
 
-@router.get("/requests")
-def list_requests(auth: AuthContext = Depends(get_auth_context), db: Session = Depends(get_db)):
+@router.get("/repositories", response_model=list[RepositoryOut])
+def list_repositories(auth: AuthContext = Depends(get_auth_context), db: Session = Depends(get_db)):
+    org_id = auth.org_id
+    seed_demo_workspace(db, org_id)
+    repos = db.query(Repository).filter(Repository.org_id == org_id).all()
+    out: list[RepositoryOut] = []
+    for r in repos:
+        inc_count = (
+            db.query(EngineeringIncident)
+            .filter(EngineeringIncident.org_id == org_id, EngineeringIncident.repo_id == r.id)
+            .count()
+        )
+        out.append(
+            RepositoryOut(
+                id=r.id,
+                org_id=r.org_id,
+                name=r.name,
+                full_name=r.full_name,
+                language=r.language,
+                source_type=r.source_type,
+                stability_score=r.stability_score,
+                regression_rate=r.regression_rate,
+                rehabilitation_status=r.rehabilitation_status,
+                notes=r.notes,
+                is_demo=r.is_demo,
+                total_incidents=inc_count,
+            )
+        )
+    return out
+
+
+@router.post("/repositories/import-github")
+async def import_github_repository(
+    payload: GitHubImportRequest,
+    auth: AuthContext = Depends(require_lead_role),
+    db: Session = Depends(get_db),
+):
+    """
+    Authorized GitHub repository metadata/commit import.
+    Never exposes credentials or executes imported code.
+    """
+    org_id = auth.org_id
+    settings = get_settings()
+    headers = {"Accept": "application/vnd.github+json"}
+    if settings.github_token:
+        headers["Authorization"] = f"Bearer {settings.github_token}"
+
+    imported_commits = 0
+    repo_name = payload.repo_full_name.split("/")[-1]
+    language = "Python / TypeScript"
+
+    try:
+        async with httpx.AsyncClient(timeout=10.0) as client:
+            r_meta = await client.get(f"https://api.github.com/repos/{payload.repo_full_name}", headers=headers)
+            if r_meta.status_code == 200:
+                meta = r_meta.json()
+                language = meta.get("language") or language
+                r_commits = await client.get(
+                    f"https://api.github.com/repos/{payload.repo_full_name}/commits?per_page={payload.max_items}",
+                    headers=headers,
+                )
+                if r_commits.status_code == 200:
+                    imported_commits = len(r_commits.json())
+            elif r_meta.status_code in {401, 403, 404}:
+                raise HTTPException(status_code=r_meta.status_code, detail="GitHub repository unreachable or unauthorized.")
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=f"GitHub API connection failed: {str(exc)[:120]}")
+
+    repo = Repository(
+        id=f"repo-{uuid4().hex[:8]}",
+        org_id=org_id,
+        name=repo_name,
+        full_name=payload.repo_full_name,
+        language=language,
+        source_type="github",
+        stability_score=0.85,
+        regression_rate=0.0,
+        rehabilitation_status="insufficient_history",
+        notes=f"Imported {imported_commits} recent commit(s) from GitHub.",
+        is_demo=False,
+    )
+    db.add(repo)
+    db.commit()
+    return {"repo_id": repo.id, "full_name": repo.full_name, "imported_commits": imported_commits}
+
+
+@router.get("/reviews")
+def list_reviews(auth: AuthContext = Depends(get_auth_context), db: Session = Depends(get_db)):
     org_id = auth.org_id
     seed_demo_workspace(db, org_id)
     rows = (
-        db.query(ProcurementRequest)
-        .filter(ProcurementRequest.org_id == org_id)
-        .order_by(ProcurementRequest.created_at.desc())
+        db.query(ChangeReview)
+        .filter(ChangeReview.org_id == org_id)
+        .order_by(ChangeReview.created_at.desc())
         .all()
     )
     return [
         {
             "id": r.id,
+            "repo_id": r.repo_id,
             "title": r.title,
-            "category": r.category,
-            "quantity": r.quantity,
-            "budget_limit": r.budget_limit,
-            "delivery_deadline_days": r.delivery_deadline_days,
+            "pr_number": r.pr_number,
+            "author": r.author,
+            "component_path": r.component_path,
+            "diff_content": r.diff_content,
             "status": r.status,
-            "recommended_vendor_id": r.recommended_vendor_id,
-            "approved_vendor_id": r.approved_vendor_id,
-            "created_by": r.created_by,
+            "risk_level": r.risk_level,
             "is_demo": r.is_demo,
             "created_at": r.created_at.isoformat() if r.created_at else None,
         }
@@ -227,553 +259,228 @@ def list_requests(auth: AuthContext = Depends(get_auth_context), db: Session = D
     ]
 
 
-@router.post("/requests")
-def create_request(
-    payload: RequestCreate,
+@router.post("/reviews")
+def create_review(
+    payload: ChangeReviewCreate,
     auth: AuthContext = Depends(require_lead_role),
     db: Session = Depends(get_db),
 ):
     org_id = auth.org_id
-    title_clean, _ = sanitize_untrusted_text(payload.title, 200)
-    req = ProcurementRequest(
-        id=f"req-{uuid4().hex[:8]}",
+    clean_diff, flags = sanitize_untrusted_text(payload.diff_content, 20000)
+    rev = ChangeReview(
+        id=f"rev-{uuid4().hex[:8]}",
         org_id=org_id,
-        title=title_clean,
-        category=payload.category,
-        quantity=payload.quantity,
-        budget_limit=payload.budget_limit,
-        delivery_deadline_days=payload.delivery_deadline_days,
-        status="open",
+        repo_id=payload.repo_id,
+        title=sanitize_untrusted_text(payload.title, 200)[0],
+        pr_number=payload.pr_number,
+        author=auth.user_id,
+        component_path=payload.component_path,
+        diff_content=clean_diff,
+        status="pending_review",
         is_demo=False,
     )
-    db.add(req)
-    db.add(
-        AuditLog(
-            org_id=org_id,
-            actor="procurement-lead",
-            action="create_request",
-            entity_type="procurement_request",
-            entity_id=req.id,
-            details_json=json.dumps({"title": req.title}),
-        )
-    )
+    db.add(rev)
     db.commit()
-    return {"id": req.id, "title": req.title, "status": req.status}
+    return {"id": rev.id, "security_flags": flags}
 
 
-@router.get("/requests/{request_id}/evaluate", response_model=DecisionRecommendation)
-async def evaluate_request(
-    request_id: str,
-    auth: AuthContext = Depends(get_auth_context),
-    db: Session = Depends(get_db),
-):
-    org_id = auth.org_id
-    try:
-        return await orchestrator.evaluate_request(db, org_id, request_id)
-    except ValueError as exc:
-        raise HTTPException(status_code=404, detail=str(exc))
-
-
-@router.post("/requests/{request_id}/counterfactual", response_model=DecisionRecommendation)
-async def run_counterfactual(
-    request_id: str,
-    payload: CounterfactualInput,
-    auth: AuthContext = Depends(get_auth_context),
-    db: Session = Depends(get_db),
-):
-    org_id = auth.org_id
-    req = (
-        db.query(ProcurementRequest)
-        .filter(ProcurementRequest.id == request_id, ProcurementRequest.org_id == org_id)
-        .first()
-    )
-    if not req:
-        raise HTTPException(status_code=404, detail="Request not found.")
-
-    quotations = (
-        db.query(Quotation)
-        .filter(Quotation.request_id == request_id, Quotation.org_id == org_id)
-        .all()
-    )
-    target_q = next((q for q in quotations if q.vendor_id == payload.vendor_id), None)
-    if not target_q:
-        raise HTTPException(status_code=404, detail="Vendor quotation not found for this request.")
-
-    # Temporarily mutate in-memory object without committing to DB
-    if payload.simulated_quoted_price is not None:
-        target_q.quoted_price = payload.simulated_quoted_price
-    if payload.simulated_delivery_days is not None:
-        target_q.delivery_days = payload.simulated_delivery_days
-
-    overrides = (
-        {payload.vendor_id: payload.simulated_hidden_cost_override}
-        if payload.simulated_hidden_cost_override is not None
-        else None
-    )
-    guarantees = {payload.vendor_id} if payload.simulated_replacement_guarantee else set()
-
-    # Evaluate using the modified in-memory state (expire_on_commit=False; we rollback after)
-    try:
-        result = await orchestrator.evaluate_request(
-            db,
-            org_id,
-            request_id,
-            hidden_cost_overrides=overrides,
-            replacement_guarantee_vendors=guarantees,
-        )
-        result.executive_summary = f"[SIMULATED COUNTERFACTUAL] {result.executive_summary}"
-        return result
-    finally:
-        db.rollback()
-
-
-@router.post("/requests/{request_id}/approve")
-async def approve_request(
-    request_id: str,
-    payload: ApprovalAction,
-    auth: AuthContext = Depends(require_lead_role),
-    db: Session = Depends(get_db),
-):
-    org_id = auth.org_id
-    req = (
-        db.query(ProcurementRequest)
-        .filter(ProcurementRequest.id == request_id, ProcurementRequest.org_id == org_id)
-        .first()
-    )
-    if not req:
-        raise HTTPException(status_code=404, detail="Request not found.")
-
-    preventive_warnings: list[str] = []
-    if payload.decision == "approved":
-        try:
-            rec = await orchestrator.evaluate_request(db, org_id, request_id)
-            if rec.memory_transparency.abstention_recommended:
-                preventive_warnings.append(
-                    "Approved despite insufficient historical evidence (cold-start abstention was recommended)."
-                )
-            elif rec.recommended_vendor_id and rec.recommended_vendor_id != payload.vendor_id:
-                chosen = next((t for t in rec.tco_comparisons if t.vendor_id == payload.vendor_id), None)
-                best = next((t for t in rec.tco_comparisons if t.vendor_id == rec.recommended_vendor_id), None)
-                if chosen and best:
-                    delta = round(chosen.total_adjusted_cost - best.total_adjusted_cost, 2)
-                    preventive_warnings.append(
-                        f"Human override: {chosen.vendor_name} carries ₹{delta:,.0f} higher estimated TCO than {best.vendor_name}."
-                    )
-            violated = (
-                db.query(Commitment)
-                .filter(
-                    Commitment.org_id == org_id,
-                    Commitment.vendor_id == payload.vendor_id,
-                    Commitment.status.in_(["violated", "overdue"]),
-                )
-                .count()
-            )
-            if violated > 0:
-                preventive_warnings.append(
-                    f"Selected supplier has {violated} prior violated/overdue commitment(s) on record."
-                )
-        except ValueError:
-            pass
-
-    req.status = payload.decision
-    if payload.decision == "approved":
-        req.approved_vendor_id = payload.vendor_id
-
-    db.add(
-        AuditLog(
-            org_id=org_id,
-            actor=payload.actor,
-            action=f"decision_{payload.decision}",
-            entity_type="procurement_request",
-            entity_id=req.id,
-            details_json=json.dumps(
-                {"vendor_id": payload.vendor_id, "note": payload.note, "preventive_warnings": preventive_warnings}
-            ),
-        )
-    )
-    db.commit()
-    return {
-        "request_id": req.id,
-        "status": req.status,
-        "approved_vendor_id": req.approved_vendor_id,
-        "preventive_warnings": preventive_warnings,
-    }
-
-
-@router.post("/quotations")
-def create_quotation(
-    payload: QuotationCreate,
-    auth: AuthContext = Depends(require_lead_role),
-    db: Session = Depends(get_db),
-):
-    org_id = auth.org_id
-    notes_clean, flags = sanitize_untrusted_text(payload.notes, 2000)
-    q = Quotation(
-        id=f"q-{uuid4().hex[:8]}",
-        org_id=org_id,
-        request_id=payload.request_id,
-        vendor_id=payload.vendor_id,
-        quoted_price=payload.quoted_price,
-        shipping_cost=payload.shipping_cost,
-        additional_charges=payload.additional_charges,
-        confirmed_discount=payload.confirmed_discount,
-        delivery_days=payload.delivery_days,
-        warranty_months=payload.warranty_months,
-        payment_terms=payload.payment_terms,
-        replacement_policy=payload.replacement_policy,
-        notes=notes_clean,
-        source_type="manual",
-    )
-    db.add(q)
-    db.commit()
-    return {"id": q.id, "security_flags": flags}
-
-
-@router.post("/quotations/upload")
-async def upload_quotation_file(
-    request_id: str = Form(...),
+@router.post("/reviews/upload")
+async def upload_code_diff(
+    repo_id: str = Form(...),
+    title: str = Form(default="Uploaded Patch Review"),
     file: UploadFile = File(...),
     auth: AuthContext = Depends(require_lead_role),
     db: Session = Depends(get_db),
 ):
     org_id = auth.org_id
+    settings = get_settings()
     raw = await file.read()
-    ext = validate_upload_file(file.filename, len(raw))
+    validate_code_upload(file.filename, len(raw), settings.max_upload_bytes)
+    text_content = raw.decode("utf-8", errors="replace")
+    clean_diff, flags = sanitize_untrusted_text(text_content, 20000)
 
-    created_ids: list[str] = []
-    security_flags: list[str] = []
-
-    if ext == ".csv":
-        rows, flags = parse_csv_quotations(raw)
-        security_flags.extend(flags)
-    else:
-        row, flags = parse_pdf_quotation(raw)
-        security_flags.extend(flags)
-        rows = [row]
-
-    for item in rows:
-        vendor = (
-            db.query(Vendor)
-            .filter(Vendor.org_id == org_id, Vendor.name == item["vendor_name"])
-            .first()
-        )
-        if not vendor:
-            vendor = Vendor(
-                id=f"v-{uuid4().hex[:8]}",
-                org_id=org_id,
-                name=item["vendor_name"],
-                category="Uploaded Supplier",
-                reliability_score=0.70,
-                rehabilitation_status="insufficient_history",
-            )
-            db.add(vendor)
-            db.flush()
-
-        q = Quotation(
-            id=f"q-{uuid4().hex[:8]}",
-            org_id=org_id,
-            request_id=request_id,
-            vendor_id=vendor.id,
-            quoted_price=max(1.0, item["quoted_price"]),
-            shipping_cost=item["shipping_cost"],
-            additional_charges=item["additional_charges"],
-            confirmed_discount=item["confirmed_discount"],
-            delivery_days=item["delivery_days"],
-            warranty_months=item["warranty_months"],
-            payment_terms=item["payment_terms"],
-            notes=item["notes"],
-            source_type=ext.lstrip("."),
-        )
-        db.add(q)
-        created_ids.append(q.id)
-
-    db.add(
-        AuditLog(
-            org_id=org_id,
-            actor="procurement-lead",
-            action="upload_quotation_file",
-            entity_type="procurement_request",
-            entity_id=request_id,
-            details_json=json.dumps({"filename": file.filename, "security_flags": security_flags}),
-        )
+    rev = ChangeReview(
+        id=f"rev-{uuid4().hex[:8]}",
+        org_id=org_id,
+        repo_id=repo_id,
+        title=sanitize_untrusted_text(title, 200)[0],
+        pr_number="UPLOAD",
+        author=auth.user_id,
+        component_path=file.filename or "uploaded_file",
+        diff_content=clean_diff,
+        status="pending_review",
+        is_demo=False,
     )
+    db.add(rev)
     db.commit()
-    return {
-        "imported_count": len(created_ids),
-        "quotation_ids": created_ids,
-        "security_flags": security_flags,
-    }
+    return {"id": rev.id, "security_flags": flags}
 
 
-@router.get("/vendors", response_model=list[VendorOut])
-def list_vendors(auth: AuthContext = Depends(get_auth_context), db: Session = Depends(get_db)):
-    org_id = auth.org_id
-    seed_demo_workspace(db, org_id)
-    vendors = db.query(Vendor).filter(Vendor.org_id == org_id).all()
-    out: list[VendorOut] = []
-    for v in vendors:
-        outcomes = (
-            db.query(ProcurementOutcome)
-            .filter(ProcurementOutcome.org_id == org_id, ProcurementOutcome.vendor_id == v.id)
-            .all()
-        )
-        rework, delay, extra = compute_recency_weighted_hidden_costs(outcomes)
-        out.append(
-            VendorOut(
-                id=v.id,
-                org_id=v.org_id,
-                name=v.name,
-                category=v.category,
-                reliability_score=v.reliability_score,
-                on_time_rate=v.on_time_rate,
-                quality_acceptance_rate=v.quality_acceptance_rate,
-                rehabilitation_status=v.rehabilitation_status,
-                notes=v.notes,
-                is_demo=v.is_demo,
-                total_outcomes=len(outcomes),
-                avg_hidden_cost_inr=round(rework + delay + extra, 2),
-            )
-        )
-    return out
-
-
-@router.get("/vendors/{vendor_id}")
-async def get_vendor_detail(
-    vendor_id: str,
+@router.get("/reviews/{review_id}/analyze", response_model=ChangeReviewAnalysis)
+async def analyze_review(
+    review_id: str,
     auth: AuthContext = Depends(get_auth_context),
     db: Session = Depends(get_db),
 ):
-    org_id = auth.org_id
-    vendor = db.query(Vendor).filter(Vendor.id == vendor_id, Vendor.org_id == org_id).first()
-    if not vendor:
-        raise HTTPException(status_code=404, detail="Vendor not found.")
-
-    outcomes = (
-        db.query(ProcurementOutcome)
-        .filter(ProcurementOutcome.org_id == org_id, ProcurementOutcome.vendor_id == vendor_id)
-        .order_by(ProcurementOutcome.created_at.asc())
-        .all()
-    )
-    commitments = (
-        db.query(Commitment)
-        .filter(Commitment.org_id == org_id, Commitment.vendor_id == vendor_id)
-        .all()
-    )
-    mem = await hindsight_svc.recall_and_reflect(
-        db=db,
-        org_id=org_id,
-        query=f"Full reliability history, hidden costs, and behavioural changes for {vendor.name}.",
-        vendor_ids=[vendor_id],
-        category=vendor.category,
-    )
-    return {
-        "vendor": VendorOut.model_validate(vendor),
-        "outcomes": [
-            {
-                "id": o.id,
-                "quoted_price": o.quoted_price,
-                "final_price": o.final_price,
-                "promised_delivery_days": o.promised_delivery_days,
-                "actual_delivery_days": o.actual_delivery_days,
-                "quality_accepted": o.quality_accepted,
-                "hidden_cost_total": o.rework_cost + o.delivery_delay_cost + o.additional_expenses,
-                "negotiation_strategy_used": o.negotiation_strategy_used,
-                "negotiation_succeeded": o.negotiation_succeeded,
-                "notes": o.notes,
-                "created_at": o.created_at.isoformat() if o.created_at else None,
-            }
-            for o in outcomes
-        ],
-        "commitments": [
-            {
-                "id": c.id,
-                "commitment_type": c.commitment_type,
-                "description": c.description,
-                "promised_value": c.promised_value,
-                "verified_value": c.verified_value,
-                "status": c.status,
-                "due_date": c.due_date,
-            }
-            for c in commitments
-        ],
-        "memory_transparency": mem,
-    }
+    try:
+        return await orchestrator.analyze_change_review(db, auth.org_id, review_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
 
 
-@router.get("/commitments")
-def list_commitments(auth: AuthContext = Depends(get_auth_context), db: Session = Depends(get_db)):
-    org_id = auth.org_id
-    seed_demo_workspace(db, org_id)
-    rows = db.query(Commitment).filter(Commitment.org_id == org_id).all()
-    vendors = {v.id: v.name for v in db.query(Vendor).filter(Vendor.org_id == org_id).all()}
-    return [
-        {
-            "id": c.id,
-            "vendor_id": c.vendor_id,
-            "vendor_name": vendors.get(c.vendor_id, c.vendor_id),
-            "commitment_type": c.commitment_type,
-            "description": c.description,
-            "promised_value": c.promised_value,
-            "verified_value": c.verified_value,
-            "due_date": c.due_date,
-            "status": c.status,
-            "evidence_note": c.evidence_note,
-            "is_demo": c.is_demo,
-        }
-        for c in rows
-    ]
-
-
-@router.get("/outcomes")
-def list_outcomes(auth: AuthContext = Depends(get_auth_context), db: Session = Depends(get_db)):
-    org_id = auth.org_id
-    seed_demo_workspace(db, org_id)
-    rows = (
-        db.query(ProcurementOutcome)
-        .filter(ProcurementOutcome.org_id == org_id)
-        .order_by(ProcurementOutcome.created_at.desc())
-        .all()
-    )
-    vendors = {v.id: v.name for v in db.query(Vendor).filter(Vendor.org_id == org_id).all()}
-    return [
-        {
-            "id": o.id,
-            "vendor_id": o.vendor_id,
-            "vendor_name": vendors.get(o.vendor_id, o.vendor_id),
-            "quoted_price": o.quoted_price,
-            "final_price": o.final_price,
-            "promised_delivery_days": o.promised_delivery_days,
-            "actual_delivery_days": o.actual_delivery_days,
-            "quality_accepted": o.quality_accepted,
-            "rework_cost": o.rework_cost,
-            "delivery_delay_cost": o.delivery_delay_cost,
-            "additional_expenses": o.additional_expenses,
-            "negotiation_strategy_used": o.negotiation_strategy_used,
-            "negotiation_succeeded": o.negotiation_succeeded,
-            "human_decision": o.human_decision,
-            "verified_by": o.verified_by,
-            "hindsight_memory_id": o.hindsight_memory_id,
-            "notes": o.notes,
-            "is_demo": o.is_demo,
-            "created_at": o.created_at.isoformat() if o.created_at else None,
-        }
-        for o in rows
-    ]
-
-
-@router.post("/outcomes")
-async def record_verified_outcome(
-    payload: OutcomeCreate,
+@router.post("/reviews/{review_id}/approve")
+async def approve_review(
+    review_id: str,
+    payload: ReviewApprovalAction,
     auth: AuthContext = Depends(require_lead_role),
     db: Session = Depends(get_db),
 ):
     org_id = auth.org_id
-    vendor = db.query(Vendor).filter(Vendor.id == payload.vendor_id, Vendor.org_id == org_id).first()
-    if not vendor:
-        raise HTTPException(status_code=404, detail="Vendor not found.")
+    rev = db.query(ChangeReview).filter(ChangeReview.id == review_id, ChangeReview.org_id == org_id).first()
+    if not rev:
+        raise HTTPException(status_code=404, detail="Change review not found.")
 
-    notes_clean, _ = sanitize_untrusted_text(payload.notes, 2000)
-    outcome = ProcurementOutcome(
-        id=f"out-{uuid4().hex[:8]}",
-        org_id=org_id,
-        request_id=payload.request_id,
-        vendor_id=payload.vendor_id,
-        quoted_price=payload.quoted_price,
-        final_price=payload.final_price,
-        promised_delivery_days=payload.promised_delivery_days,
-        actual_delivery_days=payload.actual_delivery_days,
-        quality_accepted=payload.quality_accepted,
-        additional_expenses=payload.additional_expenses,
-        rework_cost=payload.rework_cost,
-        delivery_delay_cost=payload.delivery_delay_cost,
-        negotiation_strategy_used=payload.negotiation_strategy_used,
-        negotiation_succeeded=payload.negotiation_succeeded,
-        human_decision=payload.human_decision,
-        verified_by=payload.verified_by,
-        notes=notes_clean,
-        is_demo=False,
+    preventive_warnings: list[str] = []
+    if payload.decision == "approved":
+        analysis = await orchestrator.analyze_change_review(db, org_id, review_id)
+        if analysis.verdict == "regression_flagged":
+            preventive_warnings.append(
+                f"Override warning: {len(analysis.static_findings)} regression pattern(s) flagged; "
+                f"recommended tests: {', '.join(analysis.recommended_regression_tests)}."
+            )
+        elif analysis.verdict == "insufficient_evidence":
+            preventive_warnings.append("Approved despite insufficient historical engineering memory (abstention advised).")
+
+    rev.status = payload.decision
+    rev.approved_by = auth.user_id
+    db.add(
+        AuditLog(
+            org_id=org_id,
+            actor=auth.user_id,
+            action=f"review_{payload.decision}",
+            entity_type="change_review",
+            entity_id=rev.id,
+            details_json=json.dumps({"note": payload.note, "preventive_warnings": preventive_warnings}),
+        )
     )
-    db.add(outcome)
-    db.flush()
+    db.commit()
+    return {"review_id": rev.id, "status": rev.status, "preventive_warnings": preventive_warnings}
 
-    # Recalculate vendor reliability deterministically
-    all_outcomes = (
-        db.query(ProcurementOutcome)
-        .filter(ProcurementOutcome.org_id == org_id, ProcurementOutcome.vendor_id == vendor.id)
+
+@router.get("/incidents")
+def list_incidents(auth: AuthContext = Depends(get_auth_context), db: Session = Depends(get_db)):
+    org_id = auth.org_id
+    seed_demo_workspace(db, org_id)
+    rows = (
+        db.query(EngineeringIncident)
+        .filter(EngineeringIncident.org_id == org_id)
+        .order_by(EngineeringIncident.created_at.desc())
         .all()
     )
-    metrics = compute_vendor_metrics(all_outcomes)
-    vendor.reliability_score = float(metrics["reliability_score"])
-    vendor.on_time_rate = float(metrics["on_time_rate"])
-    vendor.quality_acceptance_rate = float(metrics["quality_acceptance_rate"])
-    vendor.rehabilitation_status = str(metrics["rehabilitation_status"])
+    repos = {r.id: r.name for r in db.query(Repository).filter(Repository.org_id == org_id).all()}
+    return [
+        {
+            "id": i.id,
+            "repo_id": i.repo_id,
+            "repo_name": repos.get(i.repo_id, i.repo_id),
+            "component_path": i.component_path,
+            "title": i.title,
+            "incident_type": i.incident_type,
+            "severity": i.severity,
+            "pattern_key": i.pattern_key,
+            "root_cause": i.root_cause,
+            "failed_fix_attempted": i.failed_fix_attempted,
+            "verified_fix": i.verified_fix,
+            "regression_test_name": i.regression_test_name,
+            "feedback_status": i.feedback_status,
+            "verified_by": i.verified_by,
+            "hindsight_memory_id": i.hindsight_memory_id,
+            "is_demo": i.is_demo,
+            "created_at": i.created_at.isoformat() if i.created_at else None,
+        }
+        for i in rows
+    ]
 
-    # Automatic commitment-to-outcome reconciliation for verified outcomes
-    reconciled_commitments: list[dict] = []
-    if payload.human_decision in {"verified", "approved", "modified"}:
-        open_commitments = (
-            db.query(Commitment)
-            .filter(
-                Commitment.org_id == org_id,
-                Commitment.vendor_id == vendor.id,
-                Commitment.status == "pending",
-            )
-            .all()
-        )
-        on_time = payload.actual_delivery_days <= payload.promised_delivery_days
-        for c in open_commitments:
-            if c.commitment_type == "delivery":
-                c.status = "fulfilled" if on_time else "violated"
-                c.verified_value = f"{payload.actual_delivery_days}d vs {payload.promised_delivery_days}d promised"
-                c.evidence_note = f"Auto-reconciled from verified outcome {outcome.id}"
-                reconciled_commitments.append({"id": c.id, "type": c.commitment_type, "status": c.status})
-            elif c.commitment_type == "quality":
-                c.status = "fulfilled" if payload.quality_accepted else "violated"
-                c.verified_value = "QC Accepted" if payload.quality_accepted else "QC Rejected"
-                c.evidence_note = f"Auto-reconciled from verified outcome {outcome.id}"
-                reconciled_commitments.append({"id": c.id, "type": c.commitment_type, "status": c.status})
 
-    # Retain into Hindsight memory bank
-    retained, mem_id = await hindsight_svc.retain_outcome(
-        org_id=org_id, vendor=vendor, outcome=outcome, category=vendor.category
+@router.post("/incidents")
+async def record_incident_outcome(
+    payload: IncidentCreate,
+    auth: AuthContext = Depends(require_lead_role),
+    db: Session = Depends(get_db),
+):
+    org_id = auth.org_id
+    repo = db.query(Repository).filter(Repository.id == payload.repo_id, Repository.org_id == org_id).first()
+    if not repo:
+        raise HTTPException(status_code=404, detail="Repository not found.")
+
+    inc = EngineeringIncident(
+        id=f"inc-{uuid4().hex[:8]}",
+        org_id=org_id,
+        repo_id=payload.repo_id,
+        component_path=payload.component_path,
+        title=sanitize_untrusted_text(payload.title, 200)[0],
+        incident_type=payload.incident_type,
+        severity=payload.severity,
+        pattern_key=payload.pattern_key,
+        root_cause=sanitize_untrusted_text(payload.root_cause, 4000)[0],
+        affected_pattern=sanitize_untrusted_text(payload.affected_pattern, 2000)[0],
+        failed_fix_attempted=sanitize_untrusted_text(payload.failed_fix_attempted, 2000)[0],
+        verified_fix=sanitize_untrusted_text(payload.verified_fix, 2000)[0],
+        regression_test_name=payload.regression_test_name,
+        feedback_status=payload.feedback_status,
+        verified_by=payload.verified_by,
+        is_demo=False,
     )
-    outcome.hindsight_memory_id = mem_id or f"local-{outcome.id}"
+    db.add(inc)
+    db.flush()
+
+    all_incs = (
+        db.query(EngineeringIncident)
+        .filter(EngineeringIncident.org_id == org_id, EngineeringIncident.repo_id == repo.id)
+        .all()
+    )
+    m = compute_repo_stability(all_incs)
+    repo.stability_score = float(m["stability_score"])
+    repo.regression_rate = float(m["regression_rate"])
+    repo.rehabilitation_status = str(m["rehabilitation_status"])
+
+    retained, mem_id = await hindsight_svc.retain_incident(org_id=org_id, repo=repo, incident=inc)
+    inc.hindsight_memory_id = mem_id or (f"local-{inc.id}" if payload.feedback_status in {"confirmed", "resolved"} else None)
 
     db.add(
         AuditLog(
             org_id=org_id,
-            actor=payload.verified_by,
-            action="record_verified_outcome",
-            entity_type="procurement_outcome",
-            entity_id=outcome.id,
-            details_json=json.dumps({"retained_in_hindsight": retained, "vendor_id": vendor.id}),
+            actor=auth.user_id,
+            action="record_engineering_incident",
+            entity_type="engineering_incident",
+            entity_id=inc.id,
+            details_json=json.dumps({"feedback_status": payload.feedback_status, "retained_in_hindsight": retained}),
         )
     )
     db.commit()
     return {
-        "outcome_id": outcome.id,
+        "incident_id": inc.id,
         "retained_in_hindsight": retained,
-        "hindsight_memory_id": outcome.hindsight_memory_id,
-        "updated_vendor_reliability": vendor.reliability_score,
-        "updated_rehabilitation_status": vendor.rehabilitation_status,
-        "reconciled_commitments": reconciled_commitments,
+        "hindsight_memory_id": inc.hindsight_memory_id,
+        "updated_stability_score": repo.stability_score,
+        "updated_rehabilitation_status": repo.rehabilitation_status,
     }
 
 
-@router.post("/negotiations/strategy", response_model=NegotiationStrategyOut)
-async def generate_negotiation_strategy(
-    payload: NegotiationRequest,
+@router.post("/decisions/advise", response_model=DecisionStudioOut)
+async def decision_studio(
+    payload: DecisionStudioRequest,
     auth: AuthContext = Depends(get_auth_context),
     db: Session = Depends(get_db),
 ):
-    org_id = auth.org_id
     try:
-        return await orchestrator.build_negotiation_strategy(
+        return await orchestrator.advise_decision_studio(
             db=db,
-            org_id=org_id,
-            request_id=payload.request_id,
-            vendor_id=payload.vendor_id,
-            objective=payload.objective,
+            org_id=auth.org_id,
+            repo_id=payload.repo_id,
+            title=payload.title,
+            proposed_change=payload.proposed_change,
+            constraints=payload.constraints,
         )
     except ValueError as exc:
         raise HTTPException(status_code=404, detail=str(exc))
@@ -781,38 +488,30 @@ async def generate_negotiation_strategy(
 
 @router.get("/memory/explore")
 async def explore_memory(
-    q: str = "procurement outcomes hidden costs supplier reliability",
+    q: str = "IDOR authentication regression test failed fix",
     auth: AuthContext = Depends(get_auth_context),
     db: Session = Depends(get_db),
 ):
     org_id = auth.org_id
     seed_demo_workspace(db, org_id)
-    vendors = db.query(Vendor).filter(Vendor.org_id == org_id).all()
-    vendor_ids = [v.id for v in vendors]
+    repos = db.query(Repository).filter(Repository.org_id == org_id).all()
     mem = await hindsight_svc.recall_and_reflect(
         db=db,
         org_id=org_id,
         query=q,
-        vendor_ids=vendor_ids,
-        category="All",
+        repo_ids=[r.id for r in repos],
     )
-
-    # Build provenance graph strictly from accessible DB & memory metadata
     nodes = [{"id": f"org:{org_id}", "label": org_id, "type": "organization"}]
     edges = []
-    for v in vendors:
-        nodes.append({"id": v.id, "label": v.name, "type": "vendor", "status": v.rehabilitation_status})
-        edges.append({"source": f"org:{org_id}", "target": v.id, "label": "evaluates"})
+    for r in repos:
+        nodes.append({"id": r.id, "label": r.name, "type": "repository", "status": r.rehabilitation_status})
+        edges.append({"source": f"org:{org_id}", "target": r.id, "label": "owns"})
+    incidents = db.query(EngineeringIncident).filter(EngineeringIncident.org_id == org_id).all()
+    for inc in incidents:
+        nodes.append({"id": inc.id, "label": inc.title[:48], "type": "incident", "status": inc.feedback_status})
+        edges.append({"source": inc.repo_id, "target": inc.id, "label": inc.pattern_key})
 
-    outcomes = db.query(ProcurementOutcome).filter(ProcurementOutcome.org_id == org_id).all()
-    for o in outcomes:
-        nodes.append({"id": o.id, "label": f"Outcome ₹{o.final_price:,.0f}", "type": "outcome"})
-        edges.append({"source": o.vendor_id, "target": o.id, "label": "verified_outcome"})
-
-    return {
-        "memory_transparency": mem,
-        "graph": {"nodes": nodes, "edges": edges},
-    }
+    return {"memory_transparency": mem, "graph": {"nodes": nodes, "edges": edges}}
 
 
 @router.post("/benchmarks/run")
@@ -821,32 +520,27 @@ def execute_benchmarks(
     auth: AuthContext = Depends(get_auth_context),
     db: Session = Depends(get_db),
 ):
-    org_id = auth.org_id
-    results = run_benchmark_suite(db, org_id, payload.modes)
+    results = run_benchmark_suite(db, auth.org_id, payload.modes)
     return {"count": len(results), "results": results}
 
 
 @router.get("/benchmarks/results")
-def get_benchmark_results(
-    auth: AuthContext = Depends(get_auth_context),
-    db: Session = Depends(get_db),
-):
+def get_benchmark_results(auth: AuthContext = Depends(get_auth_context), db: Session = Depends(get_db)):
     org_id = auth.org_id
     rows = (
         db.query(BenchmarkRun)
         .filter(BenchmarkRun.org_id == org_id)
         .order_by(BenchmarkRun.created_at.desc())
-        .limit(30)
+        .limit(64)
         .all()
     )
     if not rows:
-        # Run initial reproducible benchmark suite once so judges see real measured results
-        run_benchmark_suite(db, org_id, ["price_only", "stateless_tco", "competitive_retrieval", "hindsight_memory"])
+        run_benchmark_suite(db, org_id, ["static_rules_only", "stateless_llm", "conventional_rag", "hindsight_memory"])
         rows = (
             db.query(BenchmarkRun)
             .filter(BenchmarkRun.org_id == org_id)
             .order_by(BenchmarkRun.created_at.desc())
-            .limit(30)
+            .limit(64)
             .all()
         )
     return {
@@ -857,10 +551,10 @@ def get_benchmark_results(
                 "scenario_id": r.scenario_id,
                 "mode": r.mode,
                 "model_name": r.model_name,
-                "recommended_vendor": r.recommended_vendor,
-                "expected_vendor": r.expected_vendor,
+                "predicted_label": r.predicted_label,
+                "expected_label": r.expected_label,
                 "correct": r.correct,
-                "cost_error_inr": r.cost_error_inr,
+                "false_positive": r.false_positive,
                 "latency_ms": r.latency_ms,
                 "evidence_count": r.evidence_count,
                 "abstained": r.abstained,
@@ -874,42 +568,33 @@ def get_benchmark_results(
 
 @router.post("/demo/seed")
 def demo_seed(auth: AuthContext = Depends(require_lead_role), db: Session = Depends(get_db)):
-    org_id = auth.org_id
-    return seed_demo_workspace(db, org_id, force_reset=False)
-
-
-@router.post("/demo/rehabilitate")
-def demo_rehabilitate(auth: AuthContext = Depends(require_lead_role), db: Session = Depends(get_db)):
-    org_id = auth.org_id
-    return apply_rehabilitation_stage(db, org_id)
+    return seed_demo_workspace(db, auth.org_id, force_reset=False)
 
 
 @router.post("/demo/reset")
 def demo_reset(auth: AuthContext = Depends(require_lead_role), db: Session = Depends(get_db)):
-    org_id = auth.org_id
-    return seed_demo_workspace(db, org_id, force_reset=True)
+    return seed_demo_workspace(db, auth.org_id, force_reset=True)
 
 
 @router.get("/settings")
 def get_runtime_settings(auth: AuthContext = Depends(get_auth_context), db: Session = Depends(get_db)):
-    org_id = auth.org_id
     settings = get_settings()
     audits = (
         db.query(AuditLog)
-        .filter(AuditLog.org_id == org_id)
+        .filter(AuditLog.org_id == auth.org_id)
         .order_by(AuditLog.created_at.desc())
         .limit(20)
         .all()
     )
     return {
-        "org_id": org_id,
+        "org_id": auth.org_id,
+        "role": auth.role,
         "hindsight_base_url": settings.hindsight_base_url,
-        "hindsight_bank_id": hindsight_svc.get_bank_id(org_id),
+        "hindsight_bank_id": hindsight_svc.get_bank_id(auth.org_id),
         "llm_provider": settings.llm_provider,
         "llm_model": settings.llm_model,
         "llm_configured": llm_provider.is_configured(),
-        "max_upload_size_mb": settings.max_upload_size_mb,
-        "rate_limit_rpm": settings.rate_limit_requests_per_minute,
+        "github_configured": bool(settings.github_token),
         "audit_logs": [
             {
                 "id": a.id,

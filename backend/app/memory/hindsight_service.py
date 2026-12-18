@@ -5,21 +5,21 @@ from hindsight_client import Hindsight
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
-from app.models.procurement import ProcurementOutcome, Vendor
-from app.schemas.procurement import MemoryEvidenceItem, MemoryTransparencyPayload
+from app.models.engineering import EngineeringIncident, Repository
+from app.schemas.engineering import MemoryEvidenceItem, MemoryTransparencyPayload
 from app.security.sanitizer import sanitize_untrusted_text
 
 logger = logging.getLogger(__name__)
 
-
-VERIFIED_DECISIONS = ("verified", "approved", "modified")
+# Only verified human-confirmed/resolved incidents become authoritative memory
+AUTHORITATIVE_FEEDBACK = ("confirmed", "resolved")
 
 
 class HindsightService:
     """
-    Central Vectorize Hindsight integration layer.
-    Enforces org-isolated memory banks, provenance metadata, temporal timestamps,
-    and prompt-injection sanitization on retrieved memories.
+    Vectorize Hindsight integration for DEVTRACE AI.
+    Enforces org-isolated memory banks, verified-only retention, provenance metadata,
+    temporal awareness, and prompt-injection sanitization.
     """
 
     def __init__(self) -> None:
@@ -60,10 +60,10 @@ class HindsightService:
             client = self._get_client()
             await client.acreate_bank(
                 bank_id=bank_id,
-                name=f"NEGOTIA AI Procurement Memory ({org_id})",
+                name=f"DEVTRACE AI Engineering Memory ({org_id})",
                 mission=(
-                    "Retain verified procurement outcomes, supplier commitments, hidden costs, "
-                    "negotiation strategies, and supplier rehabilitation evidence."
+                    "Retain verified software incidents, root causes, failed fixes, architectural "
+                    "decisions, regression tests, and component rehabilitation outcomes."
                 ),
             )
             return True
@@ -71,53 +71,49 @@ class HindsightService:
             logger.debug("Hindsight ensure_bank skipped/unavailable for %s: %s", bank_id, exc)
             return False
 
-    async def retain_outcome(
+    async def retain_incident(
         self,
         org_id: str,
-        vendor: Vendor,
-        outcome: ProcurementOutcome,
-        category: str,
+        repo: Repository,
+        incident: EngineeringIncident,
     ) -> tuple[bool, str | None]:
         """
-        Retain a verified procurement outcome into the org's Hindsight memory bank.
-        Unverified or rejected claims are never retained as authoritative experience.
+        Retain a verified engineering incident or remediation into the org's Hindsight bank.
+        Unconfirmed / false-positive / requires_investigation items are NOT retained as authoritative.
         """
-        if outcome.human_decision not in VERIFIED_DECISIONS:
-            logger.info("Skipping Hindsight retention for non-verified outcome %s (%s)", outcome.id, outcome.human_decision)
+        if incident.feedback_status not in AUTHORITATIVE_FEEDBACK:
+            logger.info(
+                "Skipping Hindsight retention for non-authoritative incident %s (%s)",
+                incident.id,
+                incident.feedback_status,
+            )
             return False, None
 
         bank_id = self.get_bank_id(org_id)
-        total_hidden = outcome.rework_cost + outcome.delivery_delay_cost + outcome.additional_expenses
-        on_time = outcome.actual_delivery_days <= outcome.promised_delivery_days
         content = (
-            f"Verified Procurement Outcome [{outcome.id}] for Vendor {vendor.name} (ID: {vendor.id}) "
-            f"in category '{category}'. "
-            f"Quoted price: INR {outcome.quoted_price:,.2f}. Final price: INR {outcome.final_price:,.2f}. "
-            f"Promised delivery: {outcome.promised_delivery_days} days; Actual delivery: {outcome.actual_delivery_days} days "
-            f"({'ON_TIME' if on_time else 'LATE'}). "
-            f"Quality accepted: {outcome.quality_accepted}. "
-            f"Hidden costs: rework INR {outcome.rework_cost:,.2f}, delay penalty INR {outcome.delivery_delay_cost:,.2f}, "
-            f"additional expenses INR {outcome.additional_expenses:,.2f} (Total hidden: INR {total_hidden:,.2f}). "
-            f"Negotiation strategy used: '{outcome.negotiation_strategy_used or 'Standard'}' "
-            f"(Succeeded: {outcome.negotiation_succeeded}). "
-            f"Verified by: {outcome.verified_by}. Notes: {outcome.notes}"
+            f"Verified Engineering Incident [{incident.id}] in Repo {repo.name} ({incident.component_path}). "
+            f"Type: {incident.incident_type}, Severity: {incident.severity}, Pattern: {incident.pattern_key}. "
+            f"Title: {incident.title}. Root cause: {incident.root_cause}. "
+            f"Failed fix attempted: {incident.failed_fix_attempted or 'None'}. "
+            f"Verified remediation: {incident.verified_fix or 'Pending'}. "
+            f"Regression test: {incident.regression_test_name or 'None'}. "
+            f"Status: {incident.feedback_status} (verified by {incident.verified_by})."
         )
         tags = [
-            f"vendor:{vendor.id}",
-            f"category:{category.lower().replace(' ', '_')}",
-            f"decision:{outcome.human_decision}",
-            "quality:pass" if outcome.quality_accepted else "quality:fail",
+            f"repo:{repo.id}",
+            f"pattern:{incident.pattern_key}",
+            f"type:{incident.incident_type}",
+            f"status:{incident.feedback_status}",
         ]
         metadata = {
             "org_id": org_id,
-            "vendor_id": vendor.id,
-            "vendor_name": vendor.name,
-            "outcome_id": outcome.id,
-            "category": category,
-            "verified_by": outcome.verified_by,
-            "total_hidden_inr": str(total_hidden),
+            "repo_id": repo.id,
+            "incident_id": incident.id,
+            "component_path": incident.component_path,
+            "pattern_key": incident.pattern_key,
+            "verified_by": incident.verified_by,
         }
-        ts = outcome.created_at or datetime.now(timezone.utc)
+        ts = incident.created_at or datetime.now(timezone.utc)
 
         try:
             await self.ensure_bank(org_id)
@@ -126,12 +122,12 @@ class HindsightService:
                 bank_id=bank_id,
                 content=content,
                 timestamp=ts,
-                context=f"verified_procurement_outcome:{vendor.id}",
-                document_id=outcome.id,
+                context=f"verified_engineering_incident:{repo.id}",
+                document_id=incident.id,
                 metadata=metadata,
                 tags=tags,
             )
-            mem_id = str(getattr(resp, "operation_id", None) or outcome.id)
+            mem_id = str(getattr(resp, "operation_id", None) or incident.id)
             return True, mem_id
         except Exception as exc:
             if self.settings.hindsight_strict_live:
@@ -144,14 +140,9 @@ class HindsightService:
         db: Session,
         org_id: str,
         query: str,
-        vendor_ids: list[str],
-        category: str,
+        repo_ids: list[str],
+        pattern_keys: list[str] | None = None,
     ) -> MemoryTransparencyPayload:
-        """
-        Recall relevant historical experiences and reflect on contradictions / rehabilitation
-        using Hindsight's `arecall` and `areflect`. Falls back transparently to verified
-        SQLite records if the Hindsight server is unreachable.
-        """
         bank_id = self.get_bank_id(org_id)
         retrieved: list[MemoryEvidenceItem] = []
         contradictions: list[str] = []
@@ -160,7 +151,7 @@ class HindsightService:
 
         try:
             client = self._get_client()
-            vendor_tags = [f"vendor:{vid}" for vid in vendor_ids] if vendor_ids else None
+            tags = [f"repo:{rid}" for rid in repo_ids] + [f"pattern:{pk}" for pk in (pattern_keys or [])]
             recall_resp = await client.arecall(
                 bank_id=bank_id,
                 query=query,
@@ -168,7 +159,7 @@ class HindsightService:
                 max_tokens=2048,
                 include_entities=True,
                 include_source_facts=True,
-                tags=vendor_tags,
+                tags=tags or None,
                 tags_match="any",
             )
             hindsight_connected = True
@@ -178,10 +169,10 @@ class HindsightService:
                     MemoryEvidenceItem(
                         memory_id=res.id,
                         text=clean_text,
-                        memory_type=res.type or "experience",
+                        memory_type=res.type or "engineering_incident",
                         timestamp=res.occurred_start or res.mentioned_at,
                         source="hindsight",
-                        relevance_reason=res.context or "TEMPR semantic + temporal + entity match",
+                        relevance_reason=res.context or "TEMPR semantic + pattern + entity match",
                         tags=res.tags or [],
                     )
                 )
@@ -189,12 +180,11 @@ class HindsightService:
             reflect_resp = await client.areflect(
                 bank_id=bank_id,
                 query=(
-                    f"{query}\n\nAnalyze verified procurement outcomes, hidden costs, failed vs successful "
-                    "negotiation strategies, and whether any vendor's recent verified outcomes contradict "
-                    "older failures (rehabilitation). Cite specific evidence."
+                    f"{query}\n\nIdentify similar historical vulnerabilities, failed fixes to avoid, "
+                    "recommended regression tests, and whether recent verified fixes resolved earlier risks."
                 ),
                 budget="low",
-                context=f"org={org_id};category={category}",
+                context=f"org={org_id}",
                 include_facts=True,
             )
             clean_reflect, _ = sanitize_untrusted_text(reflect_resp.text, max_length=2500)
@@ -204,77 +194,71 @@ class HindsightService:
                 raise RuntimeError(f"HINDSIGHT_STRICT_LIVE=true: recall/reflect failed: {exc}") from exc
             logger.info("Hindsight live recall/reflect unavailable (%s); using verified DB fallback.", exc)
 
-        # If Hindsight is not running, build transparent fallback from verified SQLite outcomes only
         if not hindsight_connected:
-            outcomes = (
-                db.query(ProcurementOutcome)
-                .filter(
-                    ProcurementOutcome.org_id == org_id,
-                    ProcurementOutcome.human_decision.in_(VERIFIED_DECISIONS),
-                    ProcurementOutcome.vendor_id.in_(vendor_ids) if vendor_ids else True,
-                )
-                .order_by(ProcurementOutcome.created_at.asc())
-                .all()
+            q = db.query(EngineeringIncident).filter(
+                EngineeringIncident.org_id == org_id,
+                EngineeringIncident.feedback_status.in_(AUTHORITATIVE_FEEDBACK),
             )
-            vendors = {
-                v.id: v
-                for v in db.query(Vendor).filter(Vendor.org_id == org_id).all()
-            }
-            for o in outcomes:
-                v_name = vendors[o.vendor_id].name if o.vendor_id in vendors else o.vendor_id
-                hidden = o.rework_cost + o.delivery_delay_cost + o.additional_expenses
-                on_time = o.actual_delivery_days <= o.promised_delivery_days
+            if repo_ids or pattern_keys:
+                from sqlalchemy import or_
+                filters = []
+                if repo_ids:
+                    filters.append(EngineeringIncident.repo_id.in_(repo_ids))
+                if pattern_keys:
+                    filters.append(EngineeringIncident.pattern_key.in_(pattern_keys))
+                q = q.filter(or_(*filters))
+
+            incidents = q.order_by(EngineeringIncident.created_at.asc()).all()
+            repos = {r.id: r.name for r in db.query(Repository).filter(Repository.org_id == org_id).all()}
+            for inc in incidents:
+                r_name = repos.get(inc.repo_id, inc.repo_id)
                 retrieved.append(
                     MemoryEvidenceItem(
-                        memory_id=o.hindsight_memory_id or o.id,
+                        memory_id=inc.hindsight_memory_id or inc.id,
                         text=(
-                            f"{v_name}: Quoted ₹{o.quoted_price:,.0f}, Final ₹{o.final_price:,.0f}, "
-                            f"Delivery {o.actual_delivery_days}/{o.promised_delivery_days}d "
-                            f"({'on-time' if on_time else 'late'}), Quality {'accepted' if o.quality_accepted else 'rejected'}, "
-                            f"Hidden cost ₹{hidden:,.0f}. Strategy: {o.negotiation_strategy_used or 'N/A'}."
+                            f"[{r_name} · {inc.component_path}] {inc.title} ({inc.severity} {inc.incident_type}). "
+                            f"Root cause: {inc.root_cause}. "
+                            f"Failed fix: {inc.failed_fix_attempted or 'None'}. "
+                            f"Verified fix: {inc.verified_fix}. Test: {inc.regression_test_name}."
                         ),
-                        memory_type="verified_outcome",
-                        timestamp=o.created_at.isoformat() if o.created_at else None,
+                        memory_type=inc.incident_type,
+                        timestamp=inc.created_at.isoformat() if inc.created_at else None,
                         source="sqlite_verified_fallback",
-                        relevance_reason=f"Verified outcome for {v_name}",
-                        tags=[f"vendor:{o.vendor_id}", f"decision:{o.human_decision}"],
+                        relevance_reason=f"Pattern '{inc.pattern_key}' in {r_name}",
+                        tags=[f"repo:{inc.repo_id}", f"pattern:{inc.pattern_key}", f"status:{inc.feedback_status}"],
                     )
                 )
 
-        # Detect contradictions / rehabilitation across chronological verified outcomes
-        for vid in vendor_ids:
-            v_outcomes = (
-                db.query(ProcurementOutcome)
+        # Detect component rehabilitation (earlier confirmed bug followed by resolved remediation)
+        for rid in repo_ids:
+            r_incs = (
+                db.query(EngineeringIncident)
                 .filter(
-                    ProcurementOutcome.org_id == org_id,
-                    ProcurementOutcome.vendor_id == vid,
-                    ProcurementOutcome.human_decision.in_(VERIFIED_DECISIONS),
+                    EngineeringIncident.org_id == org_id,
+                    EngineeringIncident.repo_id == rid,
+                    EngineeringIncident.feedback_status.in_(AUTHORITATIVE_FEEDBACK),
                 )
-                .order_by(ProcurementOutcome.created_at.asc())
+                .order_by(EngineeringIncident.created_at.asc())
                 .all()
             )
-            if len(v_outcomes) >= 3:
-                early_bad = any((not o.quality_accepted) or o.actual_delivery_days > o.promised_delivery_days for o in v_outcomes[:-2])
-                recent_good = all(o.quality_accepted and o.actual_delivery_days <= o.promised_delivery_days for o in v_outcomes[-2:])
-                if early_bad and recent_good:
-                    v_obj = db.query(Vendor).filter(Vendor.id == vid).first()
-                    v_name = v_obj.name if v_obj else vid
-                    msg = (
-                        f"Contradictory recent evidence for {v_name}: earlier quality/delivery failures "
-                        f"are contradicted by {len(v_outcomes[-2:])} consecutive clean, on-time verified deliveries."
-                    )
-                    contradictions.append(msg)
-                    for item in retrieved:
-                        if f"vendor:{vid}" in item.tags or v_name in item.text:
-                            item.contradicts_prior = True
+            if len(r_incs) >= 2 and any(i.feedback_status == "confirmed" for i in r_incs[:-1]) and r_incs[-1].feedback_status == "resolved":
+                r_obj = db.query(Repository).filter(Repository.id == rid).first()
+                r_name = r_obj.name if r_obj else rid
+                msg = (
+                    f"Component rehabilitation in {r_name}: earlier confirmed failure is followed by "
+                    f"verified remediation '{r_incs[-1].title}' with test '{r_incs[-1].regression_test_name}'."
+                )
+                contradictions.append(msg)
+                for item in retrieved:
+                    if f"repo:{rid}" in item.tags or r_name in item.text:
+                        item.contradicts_prior = True
 
-        # Confidence & abstention assessment
         if len(retrieved) == 0:
             confidence = "insufficient_evidence"
             abstention = True
             abstention_reason = (
-                "No verified historical procurement outcomes exist for these suppliers in this "
-                "organisation's memory bank. Manual due diligence is recommended before award."
+                "No verified engineering incidents or architectural decisions exist for this repository/pattern "
+                "in the organisation's memory bank. Manual peer review is recommended."
             )
             if not reflection_summary:
                 reflection_summary = abstention_reason
@@ -285,13 +269,12 @@ class HindsightService:
             if not reflection_summary:
                 reflection_summary = " ".join(contradictions)
         else:
-            confidence = "high" if len(retrieved) >= 3 else "medium"
+            confidence = "high" if len(retrieved) >= 2 else "medium"
             abstention = False
             abstention_reason = None
             if not reflection_summary:
                 reflection_summary = (
-                    f"Synthesized {len(retrieved)} verified historical procurement records across "
-                    f"{len(vendor_ids)} candidate supplier(s)."
+                    f"Recalled {len(retrieved)} verified engineering incident(s) to ground regression review."
                 )
 
         return MemoryTransparencyPayload(

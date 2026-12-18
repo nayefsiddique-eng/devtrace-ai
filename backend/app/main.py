@@ -17,8 +17,8 @@ async def lifespan(_app: FastAPI):
 
 
 app = FastAPI(
-    title="NEGOTIA AI API",
-    description="Outcome-Aware Procurement & Negotiation Intelligence Agent powered by Vectorize Hindsight",
+    title="DEVTRACE AI API",
+    description="Adaptive Engineering Memory & Regression Prevention Agent powered by Vectorize Hindsight",
     version="0.1.0",
     lifespan=lifespan,
 )
@@ -36,4 +36,4 @@ app.include_router(router)
 
 @app.get("/health")
 def root_health():
-    return {"status": "ok", "service": "negotia-ai-backend"}
+    return {"status": "ok", "service": "devtrace-ai-backend"}
