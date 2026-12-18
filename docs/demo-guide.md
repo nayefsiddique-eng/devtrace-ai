@@ -1,20 +1,17 @@
-# Hackathon Demo & Pitch Guide
+# DEVTRACE AI — 90-Second Live Demonstration Script
 
-## 90-Second Live Demonstration Script
+1. **0:00–0:20 · Connect & Import Repository**
+   - Open **Repositories** and import `pallets/flask` (or inspect `acme-core-api` & `acme-billing-service`).
+   - Show that unconfirmed GitHub issues are quarantined as `requires_investigation` and never pollute authoritative memory.
 
-1. **Stage 1 — The Hidden Cost Trap (0:00–0:30)**
-   - Open **Overview** or **Quotations**.
-   - Point out three synthetic quotations for *Q4 Precision Valve Housing Batch*:
-     - Supplier A: ₹45,000 (lowest upfront quote)
-     - Supplier B: ₹48,000
-     - Supplier C: ₹52,000
-   - Show the **Deterministic TCO Comparison**: Hindsight recalls ₹14,000 in historical rework & delay costs for Supplier A (True TCO ₹59,000) vs ₹1,000 for Supplier B (True TCO ₹49,000). NEGOTIA AI recommends Supplier B, saving **₹10,000**.
+2. **0:20–0:50 · Historical Incident Recall vs. Lookalike Clearance**
+   - Open **Change Review** and select **PR #204** (`billing/api/export_routes.py` trusting `X-Org-Id` without `AuthContext`).
+   - Point out that DEVTRACE AI flags `regression_flagged`, recalls the historical cross-org IDOR incident, warns away from the previously failed regex-only fix, and recommends `test_cross_org_header_spoofing_blocked_403`.
+   - Switch to **PR #205** (`core/api/audit_export.py` using `Depends(get_auth_context)` and `auth.org_id`). Show DEVTRACE clears it as `properly_protected` with **0 false positives**.
 
-2. **Stage 2 — Experience Retention & Institutional Memory (0:30–0:55)**
-   - Switch Manager persona in the top bar (*Rohan — New Hire*) to show institutional memory surviving turnover.
-   - Open **Procurement History** and verify a new outcome; show the `hindsight_memory_id` retained in the org bank.
+3. **0:50–1:15 · Verified Feedback & Cross-Session Learning**
+   - Open **Incident History**, record a verified remediation (`resolved`), and show the updated repository stability score and retained memory ID.
+   - Switch the Engineer persona in the header (`Maya — New Hire`) to demonstrate cross-session institutional memory.
 
-3. **Stage 3 — Adaptive Vendor Rehabilitation (0:55–1:30)**
-   - Click **Trigger Stage 3 Rehabilitation** in the Interactive Judge Mode bar.
-   - Open the new follow-up request in **Quotations** and inspect the **Memory Transparency Panel**: recent clean outcomes contradict older failures, rehabilitating Supplier A and shifting the recommendation back to ₹45,000.
-   - Finish on **Benchmark Lab** showing 100% accuracy for Hindsight Adaptive vs 25% for Stateless.
+4. **1:15–1:30 · Fair 4-Way Benchmark**
+   - Open **Benchmark Lab** showing 32 cross-framework scenarios across Static Rules (`50%`, 8 FPs), Stateless Review (`75%`), Competitive RAG (`75%`), and Hindsight Memory Model (`100%` local evaluation, with explicit cold-start abstention and obsolete-fix awareness).
