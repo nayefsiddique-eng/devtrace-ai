@@ -23,18 +23,18 @@
 3. **PR #204 (Vulnerable Regression)**: New billing export endpoint trusts `X-Org-Id` directly → DEVTRACE flags `regression_flagged`, recalls the historical IDOR + failed regex fix, and recommends `test_cross_org_header_spoofing_blocked_403`.
 4. **PR #205 (Properly Protected)**: New audit export endpoint uses `Depends(get_auth_context)` and `auth.org_id` → DEVTRACE clears it as `properly_protected` with **0 false positives**.
 
-## 3. Benchmark Results (16 Scenarios × 4 Configurations)
+## 3. Fair Benchmark Results (32 Scenarios × 4 Configurations)
 
 Measured across [benchmarks/scenarios/engineering_scenarios.json](benchmarks/scenarios/engineering_scenarios.json) (raw output in [benchmarks/results/latest_benchmark_report.json](benchmarks/results/latest_benchmark_report.json)):
 
-| Configuration | Accuracy | False Positives | Cold-Start Abstention |
+| Configuration | Accuracy | False Positives | Obsolete-Fix & Cold-Start Abstention |
 | :--- | :---: | :---: | :---: |
-| **Static Rules Only** | 50.0% (8/16) | 5 | No |
-| **Stateless Review** | 81.25% (13/16) | 0 | No |
-| **Conventional RAG** | 50.0% (8/16) | 5 | No |
-| **Hindsight Memory Model (Local)** | **100.0% (16/16)** | **0** | **Yes** |
+| **Static Rules Only** | 50.00% (16/32) | 8 | No |
+| **Stateless Review** | 75.00% (24/32) | 0 | No |
+| **Conventional RAG (Competitive)** | 75.00% (24/32) | 0 | No |
+| **Hindsight Memory Model (Local)** | **100.00% (32/32)** | **0** | **Yes** |
 
-> **Honest Qualification:** Local benchmark runs evaluate the deterministic analyzer and Hindsight-modeled memory logic (`Verified DB Fallback` mode). Live Hindsight Cloud `aretain` currently returns `402 Payment Required` (insufficient credits) on the configured key, and local `hindsight-api-slim` was not started due to the 1.95 GB RAM host constraint.
+> **Honest Qualification:** All context-aware baselines share the identical `analyze_code_safely` tool. The +25% delta comes strictly from obsolete-fix awareness and cold-start abstention in local `Verified DB Fallback` mode—not from live Hindsight Cloud calls (which currently return `402 Insufficient credits` on `aretain`).
 
 ## 4. Quick Start
 

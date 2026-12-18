@@ -26,7 +26,7 @@ export function BenchmarkLabPage() {
     hindsight_memory: 'Hindsight Memory',
   };
   const summary = modes.map((m) => {
-    const sub = runs.filter((r: any) => r.mode === m).slice(0, 16);
+    const sub = runs.filter((r: any) => r.mode === m).slice(0, 32);
     const acc = sub.length ? Math.round((sub.filter((r: any) => r.correct).length / sub.length) * 100) : 0;
     const fps = sub.filter((r: any) => r.false_positive).length;
     return {
@@ -46,8 +46,8 @@ export function BenchmarkLabPage() {
             <h2 className="text-sm font-semibold text-[#18212B]">Four-Way Regression Benchmark Laboratory</h2>
           </div>
           <p className="text-xs text-[#68737D] mt-0.5">
-            Measured across {data.scenarios?.length || 16} engineering scenarios (regressions, protected lookalikes,
-            and cold-start abstention).
+            Measured across {data.scenarios?.length || 32} engineering scenarios (cross-framework regressions,
+            protected lookalikes, obsolete fixes, and cold-start abstention).
           </p>
         </div>
         <button

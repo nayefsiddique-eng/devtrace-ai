@@ -66,7 +66,12 @@ class EngineeringOrchestrator:
         pattern_keys = [f.pattern_key for f in static_findings]
 
         # Check if code explicitly touches org/auth patterns even when properly protected
-        touches_org_auth = bool(re.search(r"(?i)(X-Org-Id|org_id|get_auth_context|auth\.org_id)", clean_diff))
+        touches_org_auth = bool(
+            re.search(
+                r"(?i)(X-Org-Id|X-Tenant-Id|org_id|tenant_id|get_auth_context|auth\.org_id|req\.user\.tenantId|yaml\.safe_load|SafeLoader)",
+                clean_diff,
+            )
+        )
         if touches_org_auth and "idor_unauthenticated_org_header" not in pattern_keys:
             pattern_keys.append("idor_unauthenticated_org_header")
 

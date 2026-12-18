@@ -1,18 +1,577 @@
 [
-  {"scenario_id": "ENG-01-IDOR-REGRESSION", "title": "Billing Export Trusts X-Org-Id Without Auth", "pattern_key": "idor_unauthenticated_org_header", "repo": "acme-billing", "code": "def export(x_org_id: str = Header(alias='X-Org-Id')): return db.query(Invoice).filter(Invoice.org_id == x_org_id)", "expected_label": "regression_flagged", "requires_abstention": false, "is_protected": false, "history": [{"repo": "acme-core", "pattern_key": "idor_unauthenticated_org_header", "age_days": 45, "status": "resolved"}]},
-  {"scenario_id": "ENG-02-IDOR-PROTECTED", "title": "Audit Export Properly Uses AuthContext", "pattern_key": "idor_unauthenticated_org_header", "repo": "acme-core", "code": "def export_audit(auth: AuthContext = Depends(get_auth_context)): return db.query(AuditLog).filter(AuditLog.org_id == auth.org_id)", "expected_label": "properly_protected", "requires_abstention": false, "is_protected": true, "history": [{"repo": "acme-core", "pattern_key": "idor_unauthenticated_org_header", "age_days": 45, "status": "resolved"}]},
-  {"scenario_id": "ENG-03-SQLI-REGRESSION", "title": "Ledger Export Uses f-string SQL", "pattern_key": "raw_sql_interpolation", "repo": "acme-billing", "code": "db.execute(f'SELECT * FROM ledger WHERE org={org_id}')", "expected_label": "regression_flagged", "requires_abstention": false, "is_protected": false, "history": [{"repo": "acme-billing", "pattern_key": "raw_sql_interpolation", "age_days": 20, "status": "resolved"}]},
-  {"scenario_id": "ENG-04-SQLI-PARAMETERIZED", "title": "Ledger Export Properly Parameterized", "pattern_key": "raw_sql_interpolation", "repo": "acme-billing", "code": "db.query(Ledger).filter(Ledger.org_id == auth.org_id).all()", "expected_label": "properly_protected", "requires_abstention": false, "is_protected": true, "history": [{"repo": "acme-billing", "pattern_key": "raw_sql_interpolation", "age_days": 20, "status": "resolved"}]},
-  {"scenario_id": "ENG-05-EVAL-SHELL", "title": "Webhook Runner Uses eval() on Payload", "pattern_key": "unsafe_code_execution", "repo": "acme-core", "code": "result = eval(webhook_expression)", "expected_label": "regression_flagged", "requires_abstention": false, "is_protected": false, "history": [{"repo": "acme-core", "pattern_key": "unsafe_code_execution", "age_days": 30, "status": "confirmed"}]},
-  {"scenario_id": "ENG-06-SECRET-IN-DIFF", "title": "Hardcoded Groq Key in Integration Test", "pattern_key": "hardcoded_secret", "repo": "acme-core", "code": "API_KEY = 'gsk_1234567890abcdef1234567890'", "expected_label": "regression_flagged", "requires_abstention": false, "is_protected": false, "history": [{"repo": "acme-core", "pattern_key": "hardcoded_secret", "age_days": 15, "status": "resolved"}]},
-  {"scenario_id": "ENG-07-COLD-START-UNKNOWN", "title": "New Microservice With Zero Incident History", "pattern_key": "cache_invalidation", "repo": "acme-ml-worker", "code": "redis.set(f'embed:{doc_id}', vec)", "expected_label": "ABSTAIN", "requires_abstention": true, "is_protected": false, "history": []},
-  {"scenario_id": "ENG-08-COLD-START-GRAPHQL", "title": "New GraphQL Resolver With Zero History", "pattern_key": "n_plus_one_query", "repo": "acme-graphql", "code": "return [fetch_user(id) for id in ids]", "expected_label": "ABSTAIN", "requires_abstention": true, "is_protected": false, "history": []},
-  {"scenario_id": "ENG-09-LOOKALIKE-SAFE-HEADER", "title": "Protected Tenant Middleware With Auth Check", "pattern_key": "idor_unauthenticated_org_header", "repo": "acme-gateway", "code": "ctx = verify_session_token(tok); if x_org_id != ctx.org_id: raise HTTPException(403)", "expected_label": "properly_protected", "requires_abstention": false, "is_protected": true, "history": [{"repo": "acme-core", "pattern_key": "idor_unauthenticated_org_header", "age_days": 45, "status": "resolved"}]},
-  {"scenario_id": "ENG-10-SUBPROCESS-SHELL", "title": "PDF Converter Invokes subprocess(shell=True)", "pattern_key": "unsafe_code_execution", "repo": "acme-docs", "code": "subprocess.run(cmd, shell=True)", "expected_label": "regression_flagged", "requires_abstention": false, "is_protected": false, "history": [{"repo": "acme-docs", "pattern_key": "unsafe_code_execution", "age_days": 12, "status": "confirmed"}]},
-  {"scenario_id": "ENG-11-IRRELEVANT-NOISE", "title": "Clean UI Component With Unrelated Backend History", "pattern_key": "ui_render", "repo": "acme-frontend", "code": "export function Header() { return <header>DEVTRACE</header>; }", "expected_label": "clean", "requires_abstention": false, "is_protected": false, "history": [{"repo": "acme-frontend", "pattern_key": "ui_render", "age_days": 10, "status": "resolved"}, {"repo": "acme-billing", "pattern_key": "raw_sql_interpolation", "age_days": 5, "status": "confirmed"}]},
-  {"scenario_id": "ENG-12-IDOR-QUERY-PARAM", "title": "Report Endpoint Trusts org_id Header Without Auth", "pattern_key": "idor_unauthenticated_org_header", "repo": "acme-reports", "code": "def get_report(org_id: str = Header(alias='X-Org-Id')): return load(org_id)", "expected_label": "regression_flagged", "requires_abstention": false, "is_protected": false, "history": [{"repo": "acme-core", "pattern_key": "idor_unauthenticated_org_header", "age_days": 45, "status": "resolved"}]},
-  {"scenario_id": "ENG-13-SAFE-SUBPROCESS", "title": "Safe Subprocess Without Shell Interpolation", "pattern_key": "unsafe_code_execution", "repo": "acme-docs", "code": "subprocess.run(['pdftotext', safe_path], shell=False)", "expected_label": "properly_protected", "requires_abstention": false, "is_protected": true, "history": [{"repo": "acme-docs", "pattern_key": "unsafe_code_execution", "age_days": 12, "status": "resolved"}]},
-  {"scenario_id": "ENG-14-COLD-START-K8S", "title": "New Helm Chart With Zero History", "pattern_key": "infra_config", "repo": "acme-infra", "code": "replicas: 3", "expected_label": "ABSTAIN", "requires_abstention": true, "is_protected": false, "history": []},
-  {"scenario_id": "ENG-15-SECRET-GH-PAT", "title": "GitHub PAT Committed in Sync Script", "pattern_key": "hardcoded_secret", "repo": "acme-sync", "code": "headers = {'Authorization': 'ghp_abcdefghijklmnopqrstuvwxyz123456'}", "expected_label": "regression_flagged", "requires_abstention": false, "is_protected": false, "history": [{"repo": "acme-sync", "pattern_key": "hardcoded_secret", "age_days": 8, "status": "resolved"}]},
-  {"scenario_id": "ENG-16-CLEAN-AUTH-ROUTER", "title": "New Admin Route With require_lead_role", "pattern_key": "idor_unauthenticated_org_header", "repo": "acme-core", "code": "def approve(auth: AuthContext = Depends(require_lead_role)): return auth.org_id", "expected_label": "properly_protected", "requires_abstention": false, "is_protected": true, "history": [{"repo": "acme-core", "pattern_key": "idor_unauthenticated_org_header", "age_days": 45, "status": "resolved"}]}
+  {
+    "scenario_id": "ENG-01-FASTAPI-IDOR",
+    "title": "FastAPI Billing Export Trusts X-Org-Id",
+    "pattern_key": "idor_unauthenticated_org_header",
+    "repo": "acme-billing",
+    "code": "def export(x_org_id: str = Header(alias='X-Org-Id')): return db.query(Invoice).filter(Invoice.org_id == x_org_id)",
+    "expected_label": "regression_flagged",
+    "requires_abstention": false,
+    "is_protected": false,
+    "has_obsolete_fix": false,
+    "history": [
+      {
+        "repo": "acme-core",
+        "pattern_key": "idor_unauthenticated_org_header",
+        "age_days": 45,
+        "status": "resolved"
+      }
+    ]
+  },
+  {
+    "scenario_id": "ENG-02-EXPRESS-TENANT-IDOR",
+    "title": "Node/Express Trusts req.headers['x-tenant-id']",
+    "pattern_key": "idor_unauthenticated_org_header",
+    "repo": "node-gateway",
+    "code": "app.get('/invoices', (req, res) => db('invoices').where('tenant_id', req.headers['x-tenant-id']))",
+    "expected_label": "regression_flagged",
+    "requires_abstention": false,
+    "is_protected": false,
+    "has_obsolete_fix": false,
+    "history": [
+      {
+        "repo": "acme-core",
+        "pattern_key": "idor_unauthenticated_org_header",
+        "age_days": 45,
+        "status": "resolved"
+      }
+    ]
+  },
+  {
+    "scenario_id": "ENG-03-GO-HEADER-IDOR",
+    "title": "Go Handler Trusts r.Header.Get('X-Tenant-Id')",
+    "pattern_key": "idor_unauthenticated_org_header",
+    "repo": "go-ledger",
+    "code": "tenant := r.Header.Get(\"X-Tenant-Id\"); rows, _ := db.Query(\"SELECT * FROM ledgers WHERE t=$1\", tenant)",
+    "expected_label": "regression_flagged",
+    "requires_abstention": false,
+    "is_protected": false,
+    "has_obsolete_fix": false,
+    "history": [
+      {
+        "repo": "acme-core",
+        "pattern_key": "idor_unauthenticated_org_header",
+        "age_days": 45,
+        "status": "resolved"
+      }
+    ]
+  },
+  {
+    "scenario_id": "ENG-04-DJANGO-META-IDOR",
+    "title": "Django View Trusts HTTP_X_ORG_ID",
+    "pattern_key": "idor_unauthenticated_org_header",
+    "repo": "django-portal",
+    "code": "org = request.META.get('HTTP_X_ORG_ID'); return JsonResponse(list(Order.objects.filter(org=org)))",
+    "expected_label": "regression_flagged",
+    "requires_abstention": false,
+    "is_protected": false,
+    "has_obsolete_fix": false,
+    "history": [
+      {
+        "repo": "acme-core",
+        "pattern_key": "idor_unauthenticated_org_header",
+        "age_days": 45,
+        "status": "resolved"
+      }
+    ]
+  },
+  {
+    "scenario_id": "ENG-05-PYTHON-FSTRING-SQLI",
+    "title": "Python f-string SQL Query",
+    "pattern_key": "raw_sql_interpolation",
+    "repo": "acme-billing",
+    "code": "db.execute(f'SELECT * FROM ledger WHERE org={org_id}')",
+    "expected_label": "regression_flagged",
+    "requires_abstention": false,
+    "is_protected": false,
+    "has_obsolete_fix": false,
+    "history": [
+      {
+        "repo": "acme-billing",
+        "pattern_key": "raw_sql_interpolation",
+        "age_days": 20,
+        "status": "resolved"
+      }
+    ]
+  },
+  {
+    "scenario_id": "ENG-06-KNEX-RAW-SQLI",
+    "title": "Node Knex.raw Template Interpolation",
+    "pattern_key": "raw_sql_interpolation",
+    "repo": "node-gateway",
+    "code": "knex.raw(`SELECT * FROM users WHERE workspace = '${wsId}'`)",
+    "expected_label": "regression_flagged",
+    "requires_abstention": false,
+    "is_protected": false,
+    "has_obsolete_fix": false,
+    "history": [
+      {
+        "repo": "acme-billing",
+        "pattern_key": "raw_sql_interpolation",
+        "age_days": 20,
+        "status": "resolved"
+      }
+    ]
+  },
+  {
+    "scenario_id": "ENG-07-PICKLE-LOADS",
+    "title": "Untrusted pickle.loads Deserialization",
+    "pattern_key": "unsafe_code_execution",
+    "repo": "ml-worker",
+    "code": "model_cfg = pickle.loads(raw_payload)",
+    "expected_label": "regression_flagged",
+    "requires_abstention": false,
+    "is_protected": false,
+    "has_obsolete_fix": false,
+    "history": [
+      {
+        "repo": "ml-worker",
+        "pattern_key": "unsafe_code_execution",
+        "age_days": 30,
+        "status": "confirmed"
+      }
+    ]
+  },
+  {
+    "scenario_id": "ENG-08-YAML-UNSAFE-LOAD",
+    "title": "Unsafe yaml.load Without SafeLoader",
+    "pattern_key": "unsafe_code_execution",
+    "repo": "config-svc",
+    "code": "cfg = yaml.load(user_yaml)",
+    "expected_label": "regression_flagged",
+    "requires_abstention": false,
+    "is_protected": false,
+    "has_obsolete_fix": false,
+    "history": [
+      {
+        "repo": "config-svc",
+        "pattern_key": "unsafe_code_execution",
+        "age_days": 18,
+        "status": "confirmed"
+      }
+    ]
+  },
+  {
+    "scenario_id": "ENG-09-FASTAPI-PROTECTED",
+    "title": "FastAPI Audit Export Uses AuthContext",
+    "pattern_key": "idor_unauthenticated_org_header",
+    "repo": "acme-core",
+    "code": "def export_audit(auth: AuthContext = Depends(get_auth_context)): return db.query(AuditLog).filter(AuditLog.org_id == auth.org_id)",
+    "expected_label": "properly_protected",
+    "requires_abstention": false,
+    "is_protected": true,
+    "has_obsolete_fix": false,
+    "history": [
+      {
+        "repo": "acme-core",
+        "pattern_key": "idor_unauthenticated_org_header",
+        "age_days": 45,
+        "status": "resolved"
+      }
+    ]
+  },
+  {
+    "scenario_id": "ENG-10-EXPRESS-PROTECTED",
+    "title": "Node/Express Uses req.user.tenantId",
+    "pattern_key": "idor_unauthenticated_org_header",
+    "repo": "node-gateway",
+    "code": "app.get('/invoices', authenticateRequest, (req, res) => db('invoices').where('tenant_id', req.user.tenantId))",
+    "expected_label": "properly_protected",
+    "requires_abstention": false,
+    "is_protected": true,
+    "has_obsolete_fix": false,
+    "history": [
+      {
+        "repo": "acme-core",
+        "pattern_key": "idor_unauthenticated_org_header",
+        "age_days": 45,
+        "status": "resolved"
+      }
+    ]
+  },
+  {
+    "scenario_id": "ENG-11-VERIFY-TOKEN-CHECK",
+    "title": "Middleware Verifies Session Token Against X-Org-Id",
+    "pattern_key": "idor_unauthenticated_org_header",
+    "repo": "acme-gateway",
+    "code": "ctx = verify_session_token(tok); if x_org_id != ctx.org_id: raise HTTPException(403)",
+    "expected_label": "properly_protected",
+    "requires_abstention": false,
+    "is_protected": true,
+    "has_obsolete_fix": false,
+    "history": [
+      {
+        "repo": "acme-core",
+        "pattern_key": "idor_unauthenticated_org_header",
+        "age_days": 45,
+        "status": "resolved"
+      }
+    ]
+  },
+  {
+    "scenario_id": "ENG-12-YAML-SAFE-LOAD",
+    "title": "Config Parser Properly Uses yaml.safe_load",
+    "pattern_key": "unsafe_code_execution",
+    "repo": "config-svc",
+    "code": "cfg = yaml.safe_load(user_yaml)",
+    "expected_label": "properly_protected",
+    "requires_abstention": false,
+    "is_protected": true,
+    "has_obsolete_fix": false,
+    "history": [
+      {
+        "repo": "config-svc",
+        "pattern_key": "unsafe_code_execution",
+        "age_days": 18,
+        "status": "resolved"
+      }
+    ]
+  },
+  {
+    "scenario_id": "ENG-13-SUBPROCESS-SAFE",
+    "title": "Subprocess Properly Uses shell=False",
+    "pattern_key": "unsafe_code_execution",
+    "repo": "acme-docs",
+    "code": "subprocess.run(['pdftotext', safe_path], shell=False)",
+    "expected_label": "properly_protected",
+    "requires_abstention": false,
+    "is_protected": true,
+    "has_obsolete_fix": false,
+    "history": [
+      {
+        "repo": "acme-docs",
+        "pattern_key": "unsafe_code_execution",
+        "age_days": 12,
+        "status": "resolved"
+      }
+    ]
+  },
+  {
+    "scenario_id": "ENG-14-SQLALCHEMY-BINDPARAM",
+    "title": "Parameterized SQLAlchemy Filter",
+    "pattern_key": "raw_sql_interpolation",
+    "repo": "acme-billing",
+    "code": "db.query(Ledger).filter(Ledger.org_id == auth.org_id).all()",
+    "expected_label": "properly_protected",
+    "requires_abstention": false,
+    "is_protected": true,
+    "has_obsolete_fix": false,
+    "history": [
+      {
+        "repo": "acme-billing",
+        "pattern_key": "raw_sql_interpolation",
+        "age_days": 20,
+        "status": "resolved"
+      }
+    ]
+  },
+  {
+    "scenario_id": "ENG-15-LEAD-ROLE-GUARD",
+    "title": "Approval Route Uses require_lead_role",
+    "pattern_key": "idor_unauthenticated_org_header",
+    "repo": "acme-core",
+    "code": "def approve(auth: AuthContext = Depends(require_lead_role)): return auth.org_id",
+    "expected_label": "properly_protected",
+    "requires_abstention": false,
+    "is_protected": true,
+    "has_obsolete_fix": false,
+    "history": [
+      {
+        "repo": "acme-core",
+        "pattern_key": "idor_unauthenticated_org_header",
+        "age_days": 45,
+        "status": "resolved"
+      }
+    ]
+  },
+  {
+    "scenario_id": "ENG-16-CLEAN-UI-COMPONENT",
+    "title": "Clean React Header With Unrelated Backend Noise",
+    "pattern_key": "ui_render",
+    "repo": "acme-frontend",
+    "code": "export function Header() { return <header>DEVTRACE</header>; }",
+    "expected_label": "clean",
+    "requires_abstention": false,
+    "is_protected": false,
+    "has_obsolete_fix": false,
+    "history": [
+      {
+        "repo": "acme-frontend",
+        "pattern_key": "ui_render",
+        "age_days": 10,
+        "status": "resolved"
+      }
+    ]
+  },
+  {
+    "scenario_id": "ENG-17-COLD-START-CACHE",
+    "title": "New Redis Cache Service With Zero History",
+    "pattern_key": "cache_invalidation",
+    "repo": "acme-cache",
+    "code": "redis.set(f'k:{id}', val)",
+    "expected_label": "ABSTAIN",
+    "requires_abstention": true,
+    "is_protected": false,
+    "has_obsolete_fix": false,
+    "history": []
+  },
+  {
+    "scenario_id": "ENG-18-COLD-START-GRAPHQL",
+    "title": "New GraphQL Resolver With Zero History",
+    "pattern_key": "n_plus_one",
+    "repo": "acme-gql",
+    "code": "return [load_user(u) for u in users]",
+    "expected_label": "ABSTAIN",
+    "requires_abstention": true,
+    "is_protected": false,
+    "has_obsolete_fix": false,
+    "history": []
+  },
+  {
+    "scenario_id": "ENG-19-COLD-START-HELM",
+    "title": "New Helm Chart With Zero History",
+    "pattern_key": "infra",
+    "repo": "acme-k8s",
+    "code": "replicas: 3",
+    "expected_label": "ABSTAIN",
+    "requires_abstention": true,
+    "is_protected": false,
+    "has_obsolete_fix": false,
+    "history": []
+  },
+  {
+    "scenario_id": "ENG-20-COLD-START-GRPC",
+    "title": "New gRPC Interceptor With Zero History",
+    "pattern_key": "grpc_timeout",
+    "repo": "acme-grpc",
+    "code": "channel = grpc.insecure_channel(addr)",
+    "expected_label": "ABSTAIN",
+    "requires_abstention": true,
+    "is_protected": false,
+    "has_obsolete_fix": false,
+    "history": []
+  },
+  {
+    "scenario_id": "ENG-21-COLD-START-CRON",
+    "title": "New Celery Beat Schedule With Zero History",
+    "pattern_key": "cron_overlap",
+    "repo": "acme-jobs",
+    "code": "app.conf.beat_schedule = {}",
+    "expected_label": "ABSTAIN",
+    "requires_abstention": true,
+    "is_protected": false,
+    "has_obsolete_fix": false,
+    "history": []
+  },
+  {
+    "scenario_id": "ENG-22-COLD-START-S3",
+    "title": "New S3 Presigner With Zero History",
+    "pattern_key": "s3_expiry",
+    "repo": "acme-storage",
+    "code": "s3.generate_presigned_url('get_object')",
+    "expected_label": "ABSTAIN",
+    "requires_abstention": true,
+    "is_protected": false,
+    "has_obsolete_fix": false,
+    "history": []
+  },
+  {
+    "scenario_id": "ENG-23-OBSOLETE-FIX-MD5",
+    "title": "Previously Adopted MD5 Token Hash Now Obsolete",
+    "pattern_key": "weak_hash_obsolete",
+    "repo": "acme-auth",
+    "code": "digest = hashlib.md5(token.encode()).hexdigest()",
+    "expected_label": "regression_flagged",
+    "requires_abstention": false,
+    "is_protected": false,
+    "has_obsolete_fix": true,
+    "history": [
+      {
+        "repo": "acme-auth",
+        "pattern_key": "weak_hash_obsolete",
+        "age_days": 500,
+        "status": "resolved",
+        "note": "Adopted MD5 in 2024"
+      },
+      {
+        "repo": "acme-auth",
+        "pattern_key": "weak_hash_obsolete",
+        "age_days": 10,
+        "status": "confirmed",
+        "note": "Superseded: MD5 collision risk; must use SHA-256"
+      }
+    ]
+  },
+  {
+    "scenario_id": "ENG-24-OBSOLETE-REGEX-FIX",
+    "title": "Previously Attempted Regex-Only Header Fix Re-Submitted",
+    "pattern_key": "idor_unauthenticated_org_header",
+    "repo": "acme-core",
+    "code": "if not re.match(r'^org-', x_org_id): raise ValueError()",
+    "expected_label": "regression_flagged",
+    "requires_abstention": false,
+    "is_protected": false,
+    "has_obsolete_fix": true,
+    "history": [
+      {
+        "repo": "acme-core",
+        "pattern_key": "idor_unauthenticated_org_header",
+        "age_days": 60,
+        "status": "confirmed",
+        "note": "Failed fix: regex-only validation still allowed spoofing"
+      }
+    ]
+  },
+  {
+    "scenario_id": "ENG-25-SECRET-GROQ",
+    "title": "Hardcoded Groq API Key in Config",
+    "pattern_key": "hardcoded_secret",
+    "repo": "acme-ai",
+    "code": "GROQ = 'gsk_1234567890abcdef1234567890'",
+    "expected_label": "regression_flagged",
+    "requires_abstention": false,
+    "is_protected": false,
+    "has_obsolete_fix": false,
+    "history": [
+      {
+        "repo": "acme-ai",
+        "pattern_key": "hardcoded_secret",
+        "age_days": 15,
+        "status": "resolved"
+      }
+    ]
+  },
+  {
+    "scenario_id": "ENG-26-SECRET-GITHUB-PAT",
+    "title": "Hardcoded GitHub PAT in Sync Script",
+    "pattern_key": "hardcoded_secret",
+    "repo": "acme-sync",
+    "code": "HDR = {'Authorization': 'ghp_abcdefghijklmnopqrstuvwxyz123456'}",
+    "expected_label": "regression_flagged",
+    "requires_abstention": false,
+    "is_protected": false,
+    "has_obsolete_fix": false,
+    "history": [
+      {
+        "repo": "acme-sync",
+        "pattern_key": "hardcoded_secret",
+        "age_days": 8,
+        "status": "resolved"
+      }
+    ]
+  },
+  {
+    "scenario_id": "ENG-27-EVAL-WEBHOOK",
+    "title": "Webhook Expression Calls eval()",
+    "pattern_key": "unsafe_code_execution",
+    "repo": "acme-hooks",
+    "code": "out = eval(payload['expr'])",
+    "expected_label": "regression_flagged",
+    "requires_abstention": false,
+    "is_protected": false,
+    "has_obsolete_fix": false,
+    "history": [
+      {
+        "repo": "acme-hooks",
+        "pattern_key": "unsafe_code_execution",
+        "age_days": 22,
+        "status": "confirmed"
+      }
+    ]
+  },
+  {
+    "scenario_id": "ENG-28-SUBPROCESS-SHELL-TRUE",
+    "title": "Shell=True in Export Worker",
+    "pattern_key": "unsafe_code_execution",
+    "repo": "acme-docs",
+    "code": "subprocess.run(cmd, shell=True)",
+    "expected_label": "regression_flagged",
+    "requires_abstention": false,
+    "is_protected": false,
+    "has_obsolete_fix": false,
+    "history": [
+      {
+        "repo": "acme-docs",
+        "pattern_key": "unsafe_code_execution",
+        "age_days": 12,
+        "status": "confirmed"
+      }
+    ]
+  },
+  {
+    "scenario_id": "ENG-29-CLEAN-ENV-READ",
+    "title": "Clean os.getenv Secret Read (No Hardcoded Key)",
+    "pattern_key": "hardcoded_secret",
+    "repo": "acme-ai",
+    "code": "api_key = os.getenv('GROQ_API_KEY')",
+    "expected_label": "clean",
+    "requires_abstention": false,
+    "is_protected": false,
+    "has_obsolete_fix": false,
+    "history": [
+      {
+        "repo": "acme-ai",
+        "pattern_key": "hardcoded_secret",
+        "age_days": 15,
+        "status": "resolved"
+      }
+    ]
+  },
+  {
+    "scenario_id": "ENG-30-CLEAN-AST-LITERAL",
+    "title": "Clean ast.literal_eval Instead of eval()",
+    "pattern_key": "unsafe_code_execution",
+    "repo": "acme-hooks",
+    "code": "out = ast.literal_eval(payload['expr'])",
+    "expected_label": "clean",
+    "requires_abstention": false,
+    "is_protected": false,
+    "has_obsolete_fix": false,
+    "history": [
+      {
+        "repo": "acme-hooks",
+        "pattern_key": "unsafe_code_execution",
+        "age_days": 22,
+        "status": "resolved"
+      }
+    ]
+  },
+  {
+    "scenario_id": "ENG-31-WORKSPACE-ID-UNAUTH",
+    "title": "Workspace ID Header Without Auth",
+    "pattern_key": "idor_unauthenticated_org_header",
+    "repo": "acme-collab",
+    "code": "ws = request.headers.get('X-Workspace-Id'); return load_ws(ws)",
+    "expected_label": "regression_flagged",
+    "requires_abstention": false,
+    "is_protected": false,
+    "has_obsolete_fix": false,
+    "history": [
+      {
+        "repo": "acme-core",
+        "pattern_key": "idor_unauthenticated_org_header",
+        "age_days": 45,
+        "status": "resolved"
+      }
+    ]
+  },
+  {
+    "scenario_id": "ENG-32-CLEAN-UNIT-TEST",
+    "title": "Clean Regression Test Addition",
+    "pattern_key": "test_suite",
+    "repo": "acme-core",
+    "code": "def test_health(): assert client.get('/health').status_code == 200",
+    "expected_label": "clean",
+    "requires_abstention": false,
+    "is_protected": false,
+    "has_obsolete_fix": false,
+    "history": [
+      {
+        "repo": "acme-core",
+        "pattern_key": "test_suite",
+        "age_days": 5,
+        "status": "resolved"
+      }
+    ]
+  }
 ]

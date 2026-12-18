@@ -191,8 +191,11 @@ async def import_github_repository(
         headers["Authorization"] = f"Bearer {settings.github_token}"
 
     imported_commits = 0
+    imported_incidents = 0
     repo_name = payload.repo_full_name.split("/")[-1]
     language = "Python / TypeScript"
+    commit_summaries: list[str] = []
+    issue_items: list[dict] = []
 
     try:
         async with httpx.AsyncClient(timeout=10.0) as client:
@@ -205,7 +208,18 @@ async def import_github_repository(
                     headers=headers,
                 )
                 if r_commits.status_code == 200:
-                    imported_commits = len(r_commits.json())
+                    commits_json = r_commits.json()
+                    imported_commits = len(commits_json)
+                    commit_summaries = [
+                        sanitize_untrusted_text(c.get("commit", {}).get("message", "").splitlines()[0], 180)[0]
+                        for c in commits_json[:5]
+                    ]
+                r_issues = await client.get(
+                    f"https://api.github.com/repos/{payload.repo_full_name}/issues?state=all&per_page={payload.max_items}",
+                    headers=headers,
+                )
+                if r_issues.status_code == 200:
+                    issue_items = r_issues.json()
             elif r_meta.status_code in {401, 403, 404}:
                 raise HTTPException(status_code=r_meta.status_code, detail="GitHub repository unreachable or unauthorized.")
     except HTTPException:
@@ -223,12 +237,42 @@ async def import_github_repository(
         stability_score=0.85,
         regression_rate=0.0,
         rehabilitation_status="insufficient_history",
-        notes=f"Imported {imported_commits} recent commit(s) from GitHub.",
+        notes=f"Imported {imported_commits} commit(s) and {len(issue_items)} issue/PR record(s) from GitHub.",
         is_demo=False,
     )
     db.add(repo)
+    db.flush()
+
+    # Unconfirmed GitHub issues are imported as 'requires_investigation' (never authoritative until verified)
+    for item in issue_items[:payload.max_items]:
+        title_clean, _ = sanitize_untrusted_text(item.get("title", "GitHub Issue"), 180)
+        body_clean, _ = sanitize_untrusted_text(item.get("body") or "Imported from GitHub.", 1000)
+        db.add(
+            EngineeringIncident(
+                id=f"gh-{uuid4().hex[:8]}",
+                org_id=org_id,
+                repo_id=repo.id,
+                component_path="github/imported",
+                title=title_clean,
+                incident_type="bug",
+                severity="medium",
+                pattern_key="github_imported_unverified",
+                root_cause=body_clean,
+                feedback_status="requires_investigation",
+                verified_by="github-import-unverified",
+                is_demo=False,
+            )
+        )
+        imported_incidents += 1
+
     db.commit()
-    return {"repo_id": repo.id, "full_name": repo.full_name, "imported_commits": imported_commits}
+    return {
+        "repo_id": repo.id,
+        "full_name": repo.full_name,
+        "imported_commits": imported_commits,
+        "imported_unverified_issues": imported_incidents,
+        "recent_commits": commit_summaries,
+    }
 
 
 @router.get("/reviews")

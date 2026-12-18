@@ -211,10 +211,50 @@ def test_benchmark_reproducibility(client: TestClient):
     )
     assert res.status_code == 200
     runs = res.json()["results"]
-    assert len(runs) == 64  # 16 scenarios x 4 configs
+    assert len(runs) == 128  # 32 scenarios x 4 configs
     hs = [r for r in runs if r["mode"] == "hindsight_memory"]
+    rag = [r for r in runs if r["mode"] == "conventional_rag"]
     static = [r for r in runs if r["mode"] == "static_rules_only"]
-    assert sum(1 for r in hs if r["correct"]) > sum(1 for r in static if r["correct"])
+    assert sum(1 for r in hs if r["correct"]) > sum(1 for r in rag if r["correct"])
+    assert sum(1 for r in rag if r["correct"]) > sum(1 for r in static if r["correct"])
+
+
+def test_cross_framework_generalised_regression_and_protected_lookalikes(client: TestClient):
+    headers = auth_headers("org-xframework")
+    client.post("/api/demo/seed", headers=headers)
+
+    # Node/Express unauthenticated x-tenant-id -> regression_flagged
+    node_vuln = client.post(
+        "/api/reviews",
+        headers=headers,
+        json={
+            "repo_id": "org-xframework-repo-core-api",
+            "title": "Express Tenant Route",
+            "pr_number": "PR-401",
+            "component_path": "gateway/routes/invoices.ts",
+            "diff_content": "app.get('/invoices', (req, res) => db('invoices').where('tenant_id', req.headers['x-tenant-id']))",
+        },
+    )
+    assert node_vuln.status_code == 200
+    a1 = client.get(f"/api/reviews/{node_vuln.json()['id']}/analyze", headers=headers).json()
+    assert a1["verdict"] == "regression_flagged"
+
+    # Node/Express with req.user.tenantId -> properly_protected (no false positive)
+    node_safe = client.post(
+        "/api/reviews",
+        headers=headers,
+        json={
+            "repo_id": "org-xframework-repo-core-api",
+            "title": "Express Protected Route",
+            "pr_number": "PR-402",
+            "component_path": "gateway/routes/audit.ts",
+            "diff_content": "app.get('/audit', authenticateRequest, (req, res) => db('audit').where('tenant_id', req.user.tenantId))",
+        },
+    )
+    assert node_safe.status_code == 200
+    a2 = client.get(f"/api/reviews/{node_safe.json()['id']}/analyze", headers=headers).json()
+    assert a2["verdict"] == "properly_protected"
+    assert len(a2["static_findings"]) == 0
 
 
 @pytest.mark.asyncio
