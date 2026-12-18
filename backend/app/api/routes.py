@@ -289,7 +289,7 @@ async def run_counterfactual(
 
 
 @router.post("/requests/{request_id}/approve")
-def approve_request(
+async def approve_request(
     request_id: str,
     payload: ApprovalAction,
     org_id: str = Depends(validate_org_id),
@@ -303,6 +303,38 @@ def approve_request(
     if not req:
         raise HTTPException(status_code=404, detail="Request not found.")
 
+    preventive_warnings: list[str] = []
+    if payload.decision == "approved":
+        try:
+            rec = await orchestrator.evaluate_request(db, org_id, request_id)
+            if rec.memory_transparency.abstention_recommended:
+                preventive_warnings.append(
+                    "Approved despite insufficient historical evidence (cold-start abstention was recommended)."
+                )
+            elif rec.recommended_vendor_id and rec.recommended_vendor_id != payload.vendor_id:
+                chosen = next((t for t in rec.tco_comparisons if t.vendor_id == payload.vendor_id), None)
+                best = next((t for t in rec.tco_comparisons if t.vendor_id == rec.recommended_vendor_id), None)
+                if chosen and best:
+                    delta = round(chosen.total_adjusted_cost - best.total_adjusted_cost, 2)
+                    preventive_warnings.append(
+                        f"Human override: {chosen.vendor_name} carries ₹{delta:,.0f} higher estimated TCO than {best.vendor_name}."
+                    )
+            violated = (
+                db.query(Commitment)
+                .filter(
+                    Commitment.org_id == org_id,
+                    Commitment.vendor_id == payload.vendor_id,
+                    Commitment.status.in_(["violated", "overdue"]),
+                )
+                .count()
+            )
+            if violated > 0:
+                preventive_warnings.append(
+                    f"Selected supplier has {violated} prior violated/overdue commitment(s) on record."
+                )
+        except ValueError:
+            pass
+
     req.status = payload.decision
     if payload.decision == "approved":
         req.approved_vendor_id = payload.vendor_id
@@ -314,11 +346,18 @@ def approve_request(
             action=f"decision_{payload.decision}",
             entity_type="procurement_request",
             entity_id=req.id,
-            details_json=json.dumps({"vendor_id": payload.vendor_id, "note": payload.note}),
+            details_json=json.dumps(
+                {"vendor_id": payload.vendor_id, "note": payload.note, "preventive_warnings": preventive_warnings}
+            ),
         )
     )
     db.commit()
-    return {"request_id": req.id, "status": req.status, "approved_vendor_id": req.approved_vendor_id}
+    return {
+        "request_id": req.id,
+        "status": req.status,
+        "approved_vendor_id": req.approved_vendor_id,
+        "preventive_warnings": preventive_warnings,
+    }
 
 
 @router.post("/quotations")
@@ -622,8 +661,35 @@ async def record_verified_outcome(
     vendor.quality_acceptance_rate = float(metrics["quality_acceptance_rate"])
     vendor.rehabilitation_status = str(metrics["rehabilitation_status"])
 
+    # Automatic commitment-to-outcome reconciliation for verified outcomes
+    reconciled_commitments: list[dict] = []
+    if payload.human_decision in {"verified", "approved", "modified"}:
+        open_commitments = (
+            db.query(Commitment)
+            .filter(
+                Commitment.org_id == org_id,
+                Commitment.vendor_id == vendor.id,
+                Commitment.status == "pending",
+            )
+            .all()
+        )
+        on_time = payload.actual_delivery_days <= payload.promised_delivery_days
+        for c in open_commitments:
+            if c.commitment_type == "delivery":
+                c.status = "fulfilled" if on_time else "violated"
+                c.verified_value = f"{payload.actual_delivery_days}d vs {payload.promised_delivery_days}d promised"
+                c.evidence_note = f"Auto-reconciled from verified outcome {outcome.id}"
+                reconciled_commitments.append({"id": c.id, "type": c.commitment_type, "status": c.status})
+            elif c.commitment_type == "quality":
+                c.status = "fulfilled" if payload.quality_accepted else "violated"
+                c.verified_value = "QC Accepted" if payload.quality_accepted else "QC Rejected"
+                c.evidence_note = f"Auto-reconciled from verified outcome {outcome.id}"
+                reconciled_commitments.append({"id": c.id, "type": c.commitment_type, "status": c.status})
+
     # Retain into Hindsight memory bank
-    retained, mem_id = await hindsight_svc.retain_outcome(db=db if False else None, org_id=org_id, vendor=vendor, outcome=outcome, category=vendor.category) if False else await hindsight_svc.retain_outcome(org_id=org_id, vendor=vendor, outcome=outcome, category=vendor.category)
+    retained, mem_id = await hindsight_svc.retain_outcome(
+        org_id=org_id, vendor=vendor, outcome=outcome, category=vendor.category
+    )
     outcome.hindsight_memory_id = mem_id or f"local-{outcome.id}"
 
     db.add(
@@ -643,6 +709,7 @@ async def record_verified_outcome(
         "hindsight_memory_id": outcome.hindsight_memory_id,
         "updated_vendor_reliability": vendor.reliability_score,
         "updated_rehabilitation_status": vendor.rehabilitation_status,
+        "reconciled_commitments": reconciled_commitments,
     }
 
 

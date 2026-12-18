@@ -181,3 +181,61 @@ def test_benchmark_reproducibility(client: TestClient):
     stateless_runs = [r for r in runs if r["mode"] == "stateless"]
     assert all(r["correct"] for r in hs_runs)
     assert sum(1 for r in stateless_runs if r["correct"]) < len(hs_runs)
+
+
+def test_approval_guardrail_and_commitment_reconciliation(client: TestClient):
+    headers = {"X-Org-Id": "org-guardrail"}
+    client.post("/api/demo/seed", headers=headers)
+
+    # Human overrides recommendation and approves high-TCO Supplier A -> guardrail warns
+    app_resp = client.post(
+        "/api/requests/org-guardrail-req-demo-1/approve",
+        headers=headers,
+        json={
+            "vendor_id": "org-guardrail-vendor-a",
+            "decision": "approved",
+            "actor": "vp-procurement",
+            "note": "Testing guardrail",
+        },
+    )
+    assert app_resp.status_code == 200
+    warnings = app_resp.json()["preventive_warnings"]
+    assert any("higher estimated TCO" in w for w in warnings)
+    assert any("violated/overdue commitment" in w for w in warnings)
+
+    # Create a pending delivery commitment and verify outcome auto-reconciles it
+    from app.models.procurement import Commitment
+    db_gen = app.dependency_overrides[get_db]()
+    db = next(db_gen)
+    db.add(
+        Commitment(
+            id="comm-pending-1",
+            org_id="org-guardrail",
+            vendor_id="org-guardrail-vendor-b",
+            commitment_type="delivery",
+            description="10-day rush delivery",
+            promised_value="10 days",
+            status="pending",
+        )
+    )
+    db.commit()
+
+    out_resp = client.post(
+        "/api/outcomes",
+        headers=headers,
+        json={
+            "vendor_id": "org-guardrail-vendor-b",
+            "quoted_price": 48000,
+            "final_price": 48000,
+            "promised_delivery_days": 10,
+            "actual_delivery_days": 14,
+            "quality_accepted": True,
+            "human_decision": "verified",
+            "verified_by": "receiving-dock",
+            "notes": "Arrived 4 days late",
+        },
+    )
+    assert out_resp.status_code == 200
+    reconciled = out_resp.json()["reconciled_commitments"]
+    assert any(c["id"] == "comm-pending-1" and c["status"] == "violated" for c in reconciled)
+
