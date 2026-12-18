@@ -1,18 +1,28 @@
-# Benchmark Results — DEVTRACE AI (32 Scenarios × 4 Configurations)
+# Benchmark Results — DEVTRACE AI
 
-Measured across **32 independently defined cross-framework engineering scenarios** in [`benchmarks/scenarios/engineering_scenarios.json`](../benchmarks/scenarios/engineering_scenarios.json) (`128` evaluations), with raw output in [`benchmarks/results/latest_benchmark_report.json`](../benchmarks/results/latest_benchmark_report.json).
+## 1. Focused 8-Scenario Live Hindsight Cloud Benchmark (`HINDSIGHT_STRICT_LIVE=true`)
 
-> **Honest Attribution & Qualification:**
-> - All 3 memory-aware or context-aware baselines (`stateless_llm`, `conventional_rag`, `hindsight_memory`) use the **exact same** `analyze_code_safely` static/contextual analyzer.
-> - `conventional_rag` is **not** artificially weakened: it scores **75.0%** (tying `stateless_llm`) and produces **0 false positives** on protected code.
-> - The **+25.0%** delta for `hindsight_memory` (**100.0%** vs. **75.0%**) comes strictly from **memory-driven capabilities**: obsolete/superseded fix awareness (`ENG-23`, `ENG-24`) and explicit cold-start abstention (`ENG-17..22`).
-> - These local benchmark runs evaluate the deterministic analyzer + Hindsight-modeled memory logic (`Verified DB Fallback` mode) without a live Hindsight server. They do **not** claim live Hindsight Cloud latency or LLM reflection accuracy.
+Executed live against **Vectorize Hindsight Cloud** (`https://api.hindsight.vectorize.io`, bank `devtrace-org-live-bench8`) with zero fallback, measuring real end-to-end `arecall` API latency. Raw results are preserved in [`benchmarks/results/live_hindsight_benchmark.json`](../benchmarks/results/live_hindsight_benchmark.json).
 
-## Summary Metrics
+| Configuration | Accuracy | False Positives | Mean End-to-End Latency |
+| :--- | :---: | :---: | :---: |
+| **Stateless Baseline** (`analyze_code_safely` only) | 62.50% (5/8) | 0 | 0.06 ms |
+| **Live Hindsight Cloud** (`arecall` + `analyze_code_safely`) | **100.00% (8/8)** | **0** | **1,160.3 ms** |
 
-| Configuration | Correct / Total | Accuracy | False Positives | Mean Latency (ms) |
-| :--- | :---: | :---: | :---: | :---: |
-| **1. Static Rules Only (Naive)** | 16 / 32 | 50.00% | 8 | 0.0285 |
-| **2. Stateless Review (No Memory)** | 24 / 32 | 75.00% | 0 | 0.2083 |
-| **3. Conventional RAG (Competitive)** | 24 / 32 | 75.00% | 0 | 0.0378 |
-| **4. Hindsight Memory Model (Local)** | **32 / 32** | **100.00%** | **0** | 0.0458 |
+**Where Live Hindsight Outperformed Stateless:**
+- `ENG-17-COLD-START-CACHE`: Correctly abstained (`ABSTAIN`) when zero relevant memories matched.
+- `ENG-23-OBSOLETE-FIX-MD5`: Recalled superseded MD5 decision and flagged `regression_flagged`.
+- `ENG-24-OBSOLETE-REGEX-FIX`: Recalled failed regex-only X-Org-Id fix and flagged `regression_flagged`.
+
+---
+
+## 2. Extended 32-Scenario Local Benchmark (Separately Labelled)
+
+Measured locally across **32 cross-framework scenarios** (`128` evaluations) in [`benchmarks/scenarios/engineering_scenarios.json`](../benchmarks/scenarios/engineering_scenarios.json) using local deterministic + `Verified DB Fallback` memory modeling (raw JSON in [`benchmarks/results/latest_benchmark_report.json`](../benchmarks/results/latest_benchmark_report.json)):
+
+| Configuration | Accuracy | False Positives | Mean Local Latency (ms) |
+| :--- | :---: | :---: | :---: |
+| **1. Static Rules Only (Naive)** | 50.00% (16/32) | 8 | 0.0285 |
+| **2. Stateless Review (No Memory)** | 75.00% (24/32) | 0 | 0.2083 |
+| **3. Conventional RAG (Competitive)** | 75.00% (24/32) | 0 | 0.0378 |
+| **4. Hindsight Memory Model (Local)** | **100.00% (32/32)** | **0** | 0.0458 |

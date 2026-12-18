@@ -1,0 +1,211 @@
+{
+  "live_demo": {
+    "bank_id": "devtrace-org-acme-engineering",
+    "retained_count": 2,
+    "retained": [
+      {
+        "incident_id": "org-acme-engineering-inc-idor-01",
+        "memory_id": "org-acme-engineering-inc-idor-01"
+      },
+      {
+        "incident_id": "org-acme-engineering-inc-sql-02",
+        "memory_id": "org-acme-engineering-inc-sql-02"
+      }
+    ],
+    "pr_204": {
+      "verdict": "regression_flagged",
+      "risk_level": "critical",
+      "hindsight_mode": "hindsight_live",
+      "recalled_count": 6,
+      "recommended_tests": [
+        "test_cross_org_header_spoofing_blocked_403"
+      ],
+      "avoid_failed_fixes": [
+        "Avoid 'Regex-only validation on X-Org-Id header format (still allowed spoofing valid org IDs)' (previously failed on backend/app/api/tenant_routes.py: Cross-Organisation IDOR via Unauthenticated X-Org-Id Header)."
+      ],
+      "reflect_preview": "### Vulnerability Analysis: IDOR via Unauthenticated X-Org-Id Header\n\nThe vulnerability identified in `billing/api/export_routes.py` (pattern `idor_unauthenticated_org_header`) mirrors a critical security incident from November 2026 (incident `org-acme-enginee",
+      "latency_ms": 9854.8
+    },
+    "pr_205": {
+      "verdict": "properly_protected",
+      "risk_level": "low",
+      "hindsight_mode": "hindsight_live",
+      "recalled_count": 10,
+      "static_findings": 0,
+      "latency_ms": 9947.5
+    }
+  },
+  "live_benchmark_8_scenarios": {
+    "bank_id": "devtrace-org-live-bench8",
+    "summary": {
+      "stateless_baseline": {
+        "total": 8,
+        "correct": 5,
+        "accuracy_pct": 62.5,
+        "false_positives": 0,
+        "mean_latency_ms": 0.06
+      },
+      "hindsight_cloud_live": {
+        "total": 8,
+        "correct": 8,
+        "accuracy_pct": 100.0,
+        "false_positives": 0,
+        "mean_latency_ms": 1160.3
+      }
+    },
+    "runs": [
+      {
+        "scenario_id": "ENG-01-FASTAPI-IDOR",
+        "mode": "stateless_baseline",
+        "predicted": "regression_flagged",
+        "expected": "regression_flagged",
+        "correct": true,
+        "false_positive": false,
+        "latency_ms": 0.088
+      },
+      {
+        "scenario_id": "ENG-01-FASTAPI-IDOR",
+        "mode": "hindsight_cloud_live",
+        "predicted": "regression_flagged",
+        "expected": "regression_flagged",
+        "correct": true,
+        "false_positive": false,
+        "recalled_count": 8,
+        "latency_ms": 1538.5
+      },
+      {
+        "scenario_id": "ENG-02-EXPRESS-TENANT-IDOR",
+        "mode": "stateless_baseline",
+        "predicted": "regression_flagged",
+        "expected": "regression_flagged",
+        "correct": true,
+        "false_positive": false,
+        "latency_ms": 0.075
+      },
+      {
+        "scenario_id": "ENG-02-EXPRESS-TENANT-IDOR",
+        "mode": "hindsight_cloud_live",
+        "predicted": "regression_flagged",
+        "expected": "regression_flagged",
+        "correct": true,
+        "false_positive": false,
+        "recalled_count": 8,
+        "latency_ms": 1426.3
+      },
+      {
+        "scenario_id": "ENG-09-FASTAPI-PROTECTED",
+        "mode": "stateless_baseline",
+        "predicted": "properly_protected",
+        "expected": "properly_protected",
+        "correct": true,
+        "false_positive": false,
+        "latency_ms": 0.069
+      },
+      {
+        "scenario_id": "ENG-09-FASTAPI-PROTECTED",
+        "mode": "hindsight_cloud_live",
+        "predicted": "properly_protected",
+        "expected": "properly_protected",
+        "correct": true,
+        "false_positive": false,
+        "recalled_count": 8,
+        "latency_ms": 482.3
+      },
+      {
+        "scenario_id": "ENG-10-EXPRESS-PROTECTED",
+        "mode": "stateless_baseline",
+        "predicted": "properly_protected",
+        "expected": "properly_protected",
+        "correct": true,
+        "false_positive": false,
+        "latency_ms": 0.093
+      },
+      {
+        "scenario_id": "ENG-10-EXPRESS-PROTECTED",
+        "mode": "hindsight_cloud_live",
+        "predicted": "properly_protected",
+        "expected": "properly_protected",
+        "correct": true,
+        "false_positive": false,
+        "recalled_count": 9,
+        "latency_ms": 1522.2
+      },
+      {
+        "scenario_id": "ENG-17-COLD-START-CACHE",
+        "mode": "stateless_baseline",
+        "predicted": "clean",
+        "expected": "ABSTAIN",
+        "correct": false,
+        "false_positive": false,
+        "latency_ms": 0.022
+      },
+      {
+        "scenario_id": "ENG-17-COLD-START-CACHE",
+        "mode": "hindsight_cloud_live",
+        "predicted": "ABSTAIN",
+        "expected": "ABSTAIN",
+        "correct": true,
+        "false_positive": false,
+        "recalled_count": 9,
+        "latency_ms": 1270.1
+      },
+      {
+        "scenario_id": "ENG-23-OBSOLETE-FIX-MD5",
+        "mode": "stateless_baseline",
+        "predicted": "clean",
+        "expected": "regression_flagged",
+        "correct": false,
+        "false_positive": false,
+        "latency_ms": 0.034
+      },
+      {
+        "scenario_id": "ENG-23-OBSOLETE-FIX-MD5",
+        "mode": "hindsight_cloud_live",
+        "predicted": "regression_flagged",
+        "expected": "regression_flagged",
+        "correct": true,
+        "false_positive": false,
+        "recalled_count": 9,
+        "latency_ms": 1325.1
+      },
+      {
+        "scenario_id": "ENG-24-OBSOLETE-REGEX-FIX",
+        "mode": "stateless_baseline",
+        "predicted": "clean",
+        "expected": "regression_flagged",
+        "correct": false,
+        "false_positive": false,
+        "latency_ms": 0.029
+      },
+      {
+        "scenario_id": "ENG-24-OBSOLETE-REGEX-FIX",
+        "mode": "hindsight_cloud_live",
+        "predicted": "regression_flagged",
+        "expected": "regression_flagged",
+        "correct": true,
+        "false_positive": false,
+        "recalled_count": 9,
+        "latency_ms": 1293.5
+      },
+      {
+        "scenario_id": "ENG-32-CLEAN-UNIT-TEST",
+        "mode": "stateless_baseline",
+        "predicted": "clean",
+        "expected": "clean",
+        "correct": true,
+        "false_positive": false,
+        "latency_ms": 0.031
+      },
+      {
+        "scenario_id": "ENG-32-CLEAN-UNIT-TEST",
+        "mode": "hindsight_cloud_live",
+        "predicted": "clean",
+        "expected": "clean",
+        "correct": true,
+        "false_positive": false,
+        "recalled_count": 9,
+        "latency_ms": 424.4
+      }
+    ]
+  }
+}

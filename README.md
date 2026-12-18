@@ -33,9 +33,20 @@
 3. **PR #204 (Vulnerable Regression)**: New billing export endpoint trusts `X-Org-Id` directly → DEVTRACE flags `regression_flagged`, recalls the historical IDOR + failed regex fix, and recommends `test_cross_org_header_spoofing_blocked_403`.
 4. **PR #205 (Properly Protected)**: New audit export endpoint uses `Depends(get_auth_context)` and `auth.org_id` → DEVTRACE clears it as `properly_protected` with **0 false positives**.
 
-## 3. Fair Benchmark Results (32 Scenarios × 4 Configurations)
+## 4. Genuine Live Hindsight & Local Benchmark Results
 
-Measured across [benchmarks/scenarios/engineering_scenarios.json](benchmarks/scenarios/engineering_scenarios.json) (raw output in [benchmarks/results/latest_benchmark_report.json](benchmarks/results/latest_benchmark_report.json)):
+### A. Focused 8-Scenario Live Hindsight Cloud Benchmark (`HINDSIGHT_STRICT_LIVE=true`)
+Executed live against `https://api.hindsight.vectorize.io` + Groq (`openai/gpt-oss-120b`) with fallback disabled ([raw JSON](benchmarks/results/live_hindsight_benchmark.json)):
+
+| Configuration | Accuracy | False Positives | Mean End-to-End Latency |
+| :--- | :---: | :---: | :---: |
+| **Stateless Baseline** | 62.50% (5/8) | 0 | 0.06 ms |
+| **Live Hindsight Cloud** | **100.00% (8/8)** | **0** | **1,160.3 ms** |
+
+- **Live E2E Demo (`devtrace-org-acme-engineering`)**: `PR #204` (`billing/api/export_routes.py`) recalled `6` live Hindsight memories + `areflect` synthesis (`9,854.8 ms` total) and flagged `regression_flagged` with `test_cross_org_header_spoofing_blocked_403`; `PR #205` (`core/api/audit_export.py`) cleared as `properly_protected` (`0` false positives).
+
+### B. Extended 32-Scenario Local Benchmark (Separately Labelled)
+Measured locally in `Verified DB Fallback` mode across [benchmarks/scenarios/engineering_scenarios.json](benchmarks/scenarios/engineering_scenarios.json) ([raw JSON](benchmarks/results/latest_benchmark_report.json)):
 
 | Configuration | Accuracy | False Positives | Obsolete-Fix & Cold-Start Abstention |
 | :--- | :---: | :---: | :---: |
@@ -43,8 +54,6 @@ Measured across [benchmarks/scenarios/engineering_scenarios.json](benchmarks/sce
 | **Stateless Review** | 75.00% (24/32) | 0 | No |
 | **Conventional RAG (Competitive)** | 75.00% (24/32) | 0 | No |
 | **Hindsight Memory Model (Local)** | **100.00% (32/32)** | **0** | **Yes** |
-
-> **Honest Qualification:** All context-aware baselines share the identical `analyze_code_safely` tool. The +25% delta comes strictly from obsolete-fix awareness and cold-start abstention in local `Verified DB Fallback` mode—not from live Hindsight Cloud calls (which currently return `402 Insufficient credits` on `aretain`).
 
 ## 4. Quick Start
 
