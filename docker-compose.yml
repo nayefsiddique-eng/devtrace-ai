@@ -1,13 +1,13 @@
 services:
   hindsight:
     image: ghcr.io/vectorize-io/hindsight:latest
-    container_name: negotia-hindsight
+    container_name: devtrace-hindsight
     ports:
       - "8888:8888"
     environment:
       - HINDSIGHT_API_LLM_PROVIDER=${LLM_PROVIDER:-groq}
       - HINDSIGHT_API_LLM_API_KEY=${GROQ_API_KEY:-}
-      - HINDSIGHT_API_LLM_MODEL=${LLM_MODEL:-llama-3.3-70b-versatile}
+      - HINDSIGHT_API_LLM_MODEL=${LLM_MODEL:-openai/gpt-oss-120b}
     volumes:
       - hindsight_data:/home/hindsight/.pg0
     healthcheck:
@@ -20,7 +20,7 @@ services:
     build:
       context: ./backend
       dockerfile: Dockerfile
-    container_name: negotia-backend
+    container_name: devtrace-backend
     ports:
       - "8000:8000"
     env_file:
@@ -31,13 +31,13 @@ services:
       hindsight:
         condition: service_healthy
     volumes:
-      - negotia_db:/app/data
+      - devtrace_db:/app/data
 
   frontend:
     build:
       context: ./frontend
       dockerfile: Dockerfile
-    container_name: negotia-frontend
+    container_name: devtrace-frontend
     ports:
       - "5173:80"
     depends_on:
@@ -45,4 +45,4 @@ services:
 
 volumes:
   hindsight_data:
-  negotia_db:
+  devtrace_db:

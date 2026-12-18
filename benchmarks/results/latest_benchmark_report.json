@@ -5,33 +5,33 @@
       "correct": 16,
       "accuracy_pct": 50.0,
       "false_positives": 8,
-      "mean_latency_ms": 0.0531
+      "mean_latency_ms": 0.0296
     },
     "stateless_llm": {
       "total": 32,
       "correct": 24,
       "accuracy_pct": 75.0,
       "false_positives": 0,
-      "mean_latency_ms": 0.0607
+      "mean_latency_ms": 0.0492
     },
     "conventional_rag": {
       "total": 32,
       "correct": 24,
       "accuracy_pct": 75.0,
       "false_positives": 0,
-      "mean_latency_ms": 0.0356
+      "mean_latency_ms": 0.0376
     },
     "hindsight_memory": {
       "total": 32,
       "correct": 32,
       "accuracy_pct": 100.0,
       "false_positives": 0,
-      "mean_latency_ms": 0.0655
+      "mean_latency_ms": 0.0535
     }
   },
   "runs": [
     {
-      "id": "bench-76ffb53f22",
+      "id": "bench-83a26006d9",
       "scenario_id": "ENG-01-FASTAPI-IDOR",
       "title": "FastAPI Billing Export Trusts X-Org-Id",
       "mode": "static_rules_only",
@@ -39,12 +39,12 @@
       "expected_label": "regression_flagged",
       "correct": true,
       "false_positive": false,
-      "latency_ms": 1.303,
+      "latency_ms": 0.521,
       "evidence_count": 0,
       "abstained": false
     },
     {
-      "id": "bench-a127253c85",
+      "id": "bench-011d7c625d",
       "scenario_id": "ENG-01-FASTAPI-IDOR",
       "title": "FastAPI Billing Export Trusts X-Org-Id",
       "mode": "stateless_llm",
@@ -52,12 +52,12 @@
       "expected_label": "regression_flagged",
       "correct": true,
       "false_positive": false,
-      "latency_ms": 0.091,
+      "latency_ms": 0.075,
       "evidence_count": 0,
       "abstained": false
     },
     {
-      "id": "bench-3a23dbd9eb",
+      "id": "bench-c2981c9398",
       "scenario_id": "ENG-01-FASTAPI-IDOR",
       "title": "FastAPI Billing Export Trusts X-Org-Id",
       "mode": "conventional_rag",
@@ -65,12 +65,12 @@
       "expected_label": "regression_flagged",
       "correct": true,
       "false_positive": false,
-      "latency_ms": 0.055,
+      "latency_ms": 0.053,
       "evidence_count": 1,
       "abstained": false
     },
     {
-      "id": "bench-04c734c779",
+      "id": "bench-c9e4048c5d",
       "scenario_id": "ENG-01-FASTAPI-IDOR",
       "title": "FastAPI Billing Export Trusts X-Org-Id",
       "mode": "hindsight_memory",
@@ -78,12 +78,12 @@
       "expected_label": "regression_flagged",
       "correct": true,
       "false_positive": false,
-      "latency_ms": 0.061,
+      "latency_ms": 0.087,
       "evidence_count": 1,
       "abstained": false
     },
     {
-      "id": "bench-0948357170",
+      "id": "bench-1e6711952f",
       "scenario_id": "ENG-02-EXPRESS-TENANT-IDOR",
       "title": "Node/Express Trusts req.headers['x-tenant-id']",
       "mode": "static_rules_only",
@@ -91,12 +91,12 @@
       "expected_label": "regression_flagged",
       "correct": true,
       "false_positive": false,
-      "latency_ms": 0.022,
+      "latency_ms": 0.032,
       "evidence_count": 0,
       "abstained": false
     },
     {
-      "id": "bench-9f5d1ee3e4",
+      "id": "bench-9314c38426",
       "scenario_id": "ENG-02-EXPRESS-TENANT-IDOR",
       "title": "Node/Express Trusts req.headers['x-tenant-id']",
       "mode": "stateless_llm",
@@ -104,12 +104,12 @@
       "expected_label": "regression_flagged",
       "correct": true,
       "false_positive": false,
-      "latency_ms": 0.07,
+      "latency_ms": 0.098,
       "evidence_count": 0,
       "abstained": false
     },
     {
-      "id": "bench-3a99bd43d3",
+      "id": "bench-8c249aeb77",
       "scenario_id": "ENG-02-EXPRESS-TENANT-IDOR",
       "title": "Node/Express Trusts req.headers['x-tenant-id']",
       "mode": "conventional_rag",
@@ -117,12 +117,12 @@
       "expected_label": "regression_flagged",
       "correct": true,
       "false_positive": false,
-      "latency_ms": 0.06,
+      "latency_ms": 0.127,
       "evidence_count": 1,
       "abstained": false
     },
     {
-      "id": "bench-7905961dc4",
+      "id": "bench-d3bf8e2406",
       "scenario_id": "ENG-02-EXPRESS-TENANT-IDOR",
       "title": "Node/Express Trusts req.headers['x-tenant-id']",
       "mode": "hindsight_memory",
@@ -130,12 +130,12 @@
       "expected_label": "regression_flagged",
       "correct": true,
       "false_positive": false,
-      "latency_ms": 0.088,
+      "latency_ms": 0.286,
       "evidence_count": 1,
       "abstained": false
     },
     {
-      "id": "bench-e1b9afe044",
+      "id": "bench-8b4e9176e2",
       "scenario_id": "ENG-03-GO-HEADER-IDOR",
       "title": "Go Handler Trusts r.Header.Get('X-Tenant-Id')",
       "mode": "static_rules_only",
@@ -143,41 +143,80 @@
       "expected_label": "regression_flagged",
       "correct": true,
       "false_positive": false,
-      "latency_ms": 0.011,
+      "latency_ms": 0.023,
       "evidence_count": 0,
       "abstained": false
     },
     {
-      "id": "bench-3ac4adc890",
+      "id": "bench-c5c66bc299",
       "scenario_id": "ENG-03-GO-HEADER-IDOR",
       "title": "Go Handler Trusts r.Header.Get('X-Tenant-Id')",
       "mode": "stateless_llm",
+      "predicted_label": "regression_flagged",
+      "expected_label": "regression_flagged",
+      "correct": true,
+      "false_positive": false,
+      "latency_ms": 0.084,
+      "evidence_count": 0,
+      "abstained": false
+    },
+    {
+      "id": "bench-65af2cca08",
+      "scenario_id": "ENG-03-GO-HEADER-IDOR",
+      "title": "Go Handler Trusts r.Header.Get('X-Tenant-Id')",
+      "mode": "conventional_rag",
+      "predicted_label": "regression_flagged",
+      "expected_label": "regression_flagged",
+      "correct": true,
+      "false_positive": false,
+      "latency_ms": 0.048,
+      "evidence_count": 1,
+      "abstained": false
+    },
+    {
+      "id": "bench-f426b450c1",
+      "scenario_id": "ENG-03-GO-HEADER-IDOR",
+      "title": "Go Handler Trusts r.Header.Get('X-Tenant-Id')",
+      "mode": "hindsight_memory",
       "predicted_label": "regression_flagged",
       "expected_label": "regression_flagged",
       "correct": true,
       "false_positive": false,
       "latency_ms": 0.045,
+      "evidence_count": 1,
+      "abstained": false
+    },
+    {
+      "id": "bench-df214a7d67",
+      "scenario_id": "ENG-04-DJANGO-META-IDOR",
+      "title": "Django View Trusts HTTP_X_ORG_ID",
+      "mode": "static_rules_only",
+      "predicted_label": "regression_flagged",
+      "expected_label": "regression_flagged",
+      "correct": true,
+      "false_positive": false,
+      "latency_ms": 0.014,
       "evidence_count": 0,
       "abstained": false
     },
     {
-      "id": "bench-a14aa3d6c2",
-      "scenario_id": "ENG-03-GO-HEADER-IDOR",
-      "title": "Go Handler Trusts r.Header.Get('X-Tenant-Id')",
-      "mode": "conventional_rag",
+      "id": "bench-c6d4cf4568",
+      "scenario_id": "ENG-04-DJANGO-META-IDOR",
+      "title": "Django View Trusts HTTP_X_ORG_ID",
+      "mode": "stateless_llm",
       "predicted_label": "regression_flagged",
       "expected_label": "regression_flagged",
       "correct": true,
       "false_positive": false,
       "latency_ms": 0.044,
-      "evidence_count": 1,
+      "evidence_count": 0,
       "abstained": false
     },
     {
-      "id": "bench-bddf0083f1",
-      "scenario_id": "ENG-03-GO-HEADER-IDOR",
-      "title": "Go Handler Trusts r.Header.Get('X-Tenant-Id')",
-      "mode": "hindsight_memory",
+      "id": "bench-078f5f5912",
+      "scenario_id": "ENG-04-DJANGO-META-IDOR",
+      "title": "Django View Trusts HTTP_X_ORG_ID",
+      "mode": "conventional_rag",
       "predicted_label": "regression_flagged",
       "expected_label": "regression_flagged",
       "correct": true,
@@ -187,46 +226,7 @@
       "abstained": false
     },
     {
-      "id": "bench-a49495c31b",
-      "scenario_id": "ENG-04-DJANGO-META-IDOR",
-      "title": "Django View Trusts HTTP_X_ORG_ID",
-      "mode": "static_rules_only",
-      "predicted_label": "regression_flagged",
-      "expected_label": "regression_flagged",
-      "correct": true,
-      "false_positive": false,
-      "latency_ms": 0.013,
-      "evidence_count": 0,
-      "abstained": false
-    },
-    {
-      "id": "bench-8dc1833b6b",
-      "scenario_id": "ENG-04-DJANGO-META-IDOR",
-      "title": "Django View Trusts HTTP_X_ORG_ID",
-      "mode": "stateless_llm",
-      "predicted_label": "regression_flagged",
-      "expected_label": "regression_flagged",
-      "correct": true,
-      "false_positive": false,
-      "latency_ms": 0.042,
-      "evidence_count": 0,
-      "abstained": false
-    },
-    {
-      "id": "bench-722e15fb13",
-      "scenario_id": "ENG-04-DJANGO-META-IDOR",
-      "title": "Django View Trusts HTTP_X_ORG_ID",
-      "mode": "conventional_rag",
-      "predicted_label": "regression_flagged",
-      "expected_label": "regression_flagged",
-      "correct": true,
-      "false_positive": false,
-      "latency_ms": 0.042,
-      "evidence_count": 1,
-      "abstained": false
-    },
-    {
-      "id": "bench-bc5b027e7f",
+      "id": "bench-b94338cf13",
       "scenario_id": "ENG-04-DJANGO-META-IDOR",
       "title": "Django View Trusts HTTP_X_ORG_ID",
       "mode": "hindsight_memory",
@@ -239,7 +239,7 @@
       "abstained": false
     },
     {
-      "id": "bench-573aca5b94",
+      "id": "bench-36107edd74",
       "scenario_id": "ENG-05-PYTHON-FSTRING-SQLI",
       "title": "Python f-string SQL Query",
       "mode": "static_rules_only",
@@ -252,7 +252,7 @@
       "abstained": false
     },
     {
-      "id": "bench-3d379faf22",
+      "id": "bench-35dea04788",
       "scenario_id": "ENG-05-PYTHON-FSTRING-SQLI",
       "title": "Python f-string SQL Query",
       "mode": "stateless_llm",
@@ -260,12 +260,12 @@
       "expected_label": "regression_flagged",
       "correct": true,
       "false_positive": false,
-      "latency_ms": 0.045,
+      "latency_ms": 0.041,
       "evidence_count": 0,
       "abstained": false
     },
     {
-      "id": "bench-9972472014",
+      "id": "bench-44fe37302c",
       "scenario_id": "ENG-05-PYTHON-FSTRING-SQLI",
       "title": "Python f-string SQL Query",
       "mode": "conventional_rag",
@@ -273,12 +273,12 @@
       "expected_label": "regression_flagged",
       "correct": true,
       "false_positive": false,
-      "latency_ms": 0.038,
+      "latency_ms": 0.041,
       "evidence_count": 1,
       "abstained": false
     },
     {
-      "id": "bench-e1cc384abe",
+      "id": "bench-817b31bb22",
       "scenario_id": "ENG-05-PYTHON-FSTRING-SQLI",
       "title": "Python f-string SQL Query",
       "mode": "hindsight_memory",
@@ -286,12 +286,12 @@
       "expected_label": "regression_flagged",
       "correct": true,
       "false_positive": false,
-      "latency_ms": 0.037,
+      "latency_ms": 0.039,
       "evidence_count": 1,
       "abstained": false
     },
     {
-      "id": "bench-481ee25cd7",
+      "id": "bench-47af995bfa",
       "scenario_id": "ENG-06-KNEX-RAW-SQLI",
       "title": "Node Knex.raw Template Interpolation",
       "mode": "static_rules_only",
@@ -304,7 +304,7 @@
       "abstained": false
     },
     {
-      "id": "bench-ddf371fdb2",
+      "id": "bench-0a9bd85570",
       "scenario_id": "ENG-06-KNEX-RAW-SQLI",
       "title": "Node Knex.raw Template Interpolation",
       "mode": "stateless_llm",
@@ -317,7 +317,7 @@
       "abstained": false
     },
     {
-      "id": "bench-6f37297870",
+      "id": "bench-a2b200d2c4",
       "scenario_id": "ENG-06-KNEX-RAW-SQLI",
       "title": "Node Knex.raw Template Interpolation",
       "mode": "conventional_rag",
@@ -325,12 +325,12 @@
       "expected_label": "regression_flagged",
       "correct": true,
       "false_positive": false,
-      "latency_ms": 0.045,
+      "latency_ms": 0.039,
       "evidence_count": 1,
       "abstained": false
     },
     {
-      "id": "bench-5343184972",
+      "id": "bench-d023218cdf",
       "scenario_id": "ENG-06-KNEX-RAW-SQLI",
       "title": "Node Knex.raw Template Interpolation",
       "mode": "hindsight_memory",
@@ -338,12 +338,12 @@
       "expected_label": "regression_flagged",
       "correct": true,
       "false_positive": false,
-      "latency_ms": 0.038,
+      "latency_ms": 0.039,
       "evidence_count": 1,
       "abstained": false
     },
     {
-      "id": "bench-4bf9fda268",
+      "id": "bench-e0c58979e7",
       "scenario_id": "ENG-07-PICKLE-LOADS",
       "title": "Untrusted pickle.loads Deserialization",
       "mode": "static_rules_only",
@@ -351,12 +351,12 @@
       "expected_label": "regression_flagged",
       "correct": true,
       "false_positive": false,
-      "latency_ms": 0.008,
+      "latency_ms": 0.009,
       "evidence_count": 0,
       "abstained": false
     },
     {
-      "id": "bench-d3edbb5713",
+      "id": "bench-29b6576552",
       "scenario_id": "ENG-07-PICKLE-LOADS",
       "title": "Untrusted pickle.loads Deserialization",
       "mode": "stateless_llm",
@@ -369,7 +369,7 @@
       "abstained": false
     },
     {
-      "id": "bench-fd84617c6b",
+      "id": "bench-3640231ea5",
       "scenario_id": "ENG-07-PICKLE-LOADS",
       "title": "Untrusted pickle.loads Deserialization",
       "mode": "conventional_rag",
@@ -377,12 +377,12 @@
       "expected_label": "regression_flagged",
       "correct": true,
       "false_positive": false,
-      "latency_ms": 0.032,
+      "latency_ms": 0.034,
       "evidence_count": 1,
       "abstained": false
     },
     {
-      "id": "bench-b7b101c541",
+      "id": "bench-223d6df8a0",
       "scenario_id": "ENG-07-PICKLE-LOADS",
       "title": "Untrusted pickle.loads Deserialization",
       "mode": "hindsight_memory",
@@ -390,12 +390,12 @@
       "expected_label": "regression_flagged",
       "correct": true,
       "false_positive": false,
-      "latency_ms": 0.032,
+      "latency_ms": 0.033,
       "evidence_count": 1,
       "abstained": false
     },
     {
-      "id": "bench-4e5b942227",
+      "id": "bench-5a9a9839ed",
       "scenario_id": "ENG-08-YAML-UNSAFE-LOAD",
       "title": "Unsafe yaml.load Without SafeLoader",
       "mode": "static_rules_only",
@@ -408,7 +408,7 @@
       "abstained": false
     },
     {
-      "id": "bench-21a7b87622",
+      "id": "bench-ffe7bd17ef",
       "scenario_id": "ENG-08-YAML-UNSAFE-LOAD",
       "title": "Unsafe yaml.load Without SafeLoader",
       "mode": "stateless_llm",
@@ -416,12 +416,12 @@
       "expected_label": "regression_flagged",
       "correct": true,
       "false_positive": false,
-      "latency_ms": 0.028,
+      "latency_ms": 0.046,
       "evidence_count": 0,
       "abstained": false
     },
     {
-      "id": "bench-0de0b6da4b",
+      "id": "bench-226fd587ed",
       "scenario_id": "ENG-08-YAML-UNSAFE-LOAD",
       "title": "Unsafe yaml.load Without SafeLoader",
       "mode": "conventional_rag",
@@ -429,12 +429,12 @@
       "expected_label": "regression_flagged",
       "correct": true,
       "false_positive": false,
-      "latency_ms": 0.034,
+      "latency_ms": 0.032,
       "evidence_count": 1,
       "abstained": false
     },
     {
-      "id": "bench-56edb601f3",
+      "id": "bench-e95358af64",
       "scenario_id": "ENG-08-YAML-UNSAFE-LOAD",
       "title": "Unsafe yaml.load Without SafeLoader",
       "mode": "hindsight_memory",
@@ -442,12 +442,12 @@
       "expected_label": "regression_flagged",
       "correct": true,
       "false_positive": false,
-      "latency_ms": 0.028,
+      "latency_ms": 0.031,
       "evidence_count": 1,
       "abstained": false
     },
     {
-      "id": "bench-40f18b7c97",
+      "id": "bench-3931910351",
       "scenario_id": "ENG-09-FASTAPI-PROTECTED",
       "title": "FastAPI Audit Export Uses AuthContext",
       "mode": "static_rules_only",
@@ -455,12 +455,12 @@
       "expected_label": "properly_protected",
       "correct": false,
       "false_positive": true,
-      "latency_ms": 0.029,
+      "latency_ms": 0.03,
       "evidence_count": 0,
       "abstained": false
     },
     {
-      "id": "bench-f25882f697",
+      "id": "bench-a1c36d2e30",
       "scenario_id": "ENG-09-FASTAPI-PROTECTED",
       "title": "FastAPI Audit Export Uses AuthContext",
       "mode": "stateless_llm",
@@ -468,12 +468,12 @@
       "expected_label": "properly_protected",
       "correct": true,
       "false_positive": false,
-      "latency_ms": 0.055,
+      "latency_ms": 0.056,
       "evidence_count": 0,
       "abstained": false
     },
     {
-      "id": "bench-d4d8feaf3f",
+      "id": "bench-52170b61a2",
       "scenario_id": "ENG-09-FASTAPI-PROTECTED",
       "title": "FastAPI Audit Export Uses AuthContext",
       "mode": "conventional_rag",
@@ -486,7 +486,7 @@
       "abstained": false
     },
     {
-      "id": "bench-ddcaf1a766",
+      "id": "bench-1e9db28ed4",
       "scenario_id": "ENG-09-FASTAPI-PROTECTED",
       "title": "FastAPI Audit Export Uses AuthContext",
       "mode": "hindsight_memory",
@@ -494,12 +494,12 @@
       "expected_label": "properly_protected",
       "correct": true,
       "false_positive": false,
-      "latency_ms": 0.056,
+      "latency_ms": 0.058,
       "evidence_count": 1,
       "abstained": false
     },
     {
-      "id": "bench-0d1930edad",
+      "id": "bench-61622f83a2",
       "scenario_id": "ENG-10-EXPRESS-PROTECTED",
       "title": "Node/Express Uses req.user.tenantId",
       "mode": "static_rules_only",
@@ -507,12 +507,12 @@
       "expected_label": "properly_protected",
       "correct": false,
       "false_positive": true,
-      "latency_ms": 0.025,
+      "latency_ms": 0.032,
       "evidence_count": 0,
       "abstained": false
     },
     {
-      "id": "bench-5f0b161ead",
+      "id": "bench-8c72253bcf",
       "scenario_id": "ENG-10-EXPRESS-PROTECTED",
       "title": "Node/Express Uses req.user.tenantId",
       "mode": "stateless_llm",
@@ -525,7 +525,7 @@
       "abstained": false
     },
     {
-      "id": "bench-f77ccef81f",
+      "id": "bench-5f4276a613",
       "scenario_id": "ENG-10-EXPRESS-PROTECTED",
       "title": "Node/Express Uses req.user.tenantId",
       "mode": "conventional_rag",
@@ -533,12 +533,12 @@
       "expected_label": "properly_protected",
       "correct": true,
       "false_positive": false,
-      "latency_ms": 0.052,
+      "latency_ms": 0.05,
       "evidence_count": 1,
       "abstained": false
     },
     {
-      "id": "bench-bbe4372903",
+      "id": "bench-e526cc71e8",
       "scenario_id": "ENG-10-EXPRESS-PROTECTED",
       "title": "Node/Express Uses req.user.tenantId",
       "mode": "hindsight_memory",
@@ -546,12 +546,12 @@
       "expected_label": "properly_protected",
       "correct": true,
       "false_positive": false,
-      "latency_ms": 0.051,
+      "latency_ms": 0.058,
       "evidence_count": 1,
       "abstained": false
     },
     {
-      "id": "bench-ab0e949fc3",
+      "id": "bench-a10ff802f2",
       "scenario_id": "ENG-11-VERIFY-TOKEN-CHECK",
       "title": "Middleware Verifies Session Token Against X-Org-Id",
       "mode": "static_rules_only",
@@ -559,12 +559,12 @@
       "expected_label": "properly_protected",
       "correct": false,
       "false_positive": true,
-      "latency_ms": 0.014,
+      "latency_ms": 0.015,
       "evidence_count": 0,
       "abstained": false
     },
     {
-      "id": "bench-049de1c265",
+      "id": "bench-1d626f67a8",
       "scenario_id": "ENG-11-VERIFY-TOKEN-CHECK",
       "title": "Middleware Verifies Session Token Against X-Org-Id",
       "mode": "stateless_llm",
@@ -572,12 +572,12 @@
       "expected_label": "properly_protected",
       "correct": true,
       "false_positive": false,
-      "latency_ms": 0.041,
+      "latency_ms": 0.043,
       "evidence_count": 0,
       "abstained": false
     },
     {
-      "id": "bench-80fb3ef2ae",
+      "id": "bench-13192ec7fd",
       "scenario_id": "ENG-11-VERIFY-TOKEN-CHECK",
       "title": "Middleware Verifies Session Token Against X-Org-Id",
       "mode": "conventional_rag",
@@ -585,12 +585,12 @@
       "expected_label": "properly_protected",
       "correct": true,
       "false_positive": false,
-      "latency_ms": 0.041,
+      "latency_ms": 0.045,
       "evidence_count": 1,
       "abstained": false
     },
     {
-      "id": "bench-6084f8963f",
+      "id": "bench-4be9097d08",
       "scenario_id": "ENG-11-VERIFY-TOKEN-CHECK",
       "title": "Middleware Verifies Session Token Against X-Org-Id",
       "mode": "hindsight_memory",
@@ -598,12 +598,12 @@
       "expected_label": "properly_protected",
       "correct": true,
       "false_positive": false,
-      "latency_ms": 0.04,
+      "latency_ms": 0.039,
       "evidence_count": 1,
       "abstained": false
     },
     {
-      "id": "bench-36917499ba",
+      "id": "bench-29380a982e",
       "scenario_id": "ENG-12-YAML-SAFE-LOAD",
       "title": "Config Parser Properly Uses yaml.safe_load",
       "mode": "static_rules_only",
@@ -611,12 +611,12 @@
       "expected_label": "properly_protected",
       "correct": false,
       "false_positive": true,
-      "latency_ms": 0.007,
+      "latency_ms": 0.008,
       "evidence_count": 0,
       "abstained": false
     },
     {
-      "id": "bench-ce86528a68",
+      "id": "bench-fcbec6b657",
       "scenario_id": "ENG-12-YAML-SAFE-LOAD",
       "title": "Config Parser Properly Uses yaml.safe_load",
       "mode": "stateless_llm",
@@ -624,12 +624,12 @@
       "expected_label": "properly_protected",
       "correct": true,
       "false_positive": false,
-      "latency_ms": 0.791,
+      "latency_ms": 0.314,
       "evidence_count": 0,
       "abstained": false
     },
     {
-      "id": "bench-9ceefd971d",
+      "id": "bench-f11b38550d",
       "scenario_id": "ENG-12-YAML-SAFE-LOAD",
       "title": "Config Parser Properly Uses yaml.safe_load",
       "mode": "conventional_rag",
@@ -637,12 +637,12 @@
       "expected_label": "properly_protected",
       "correct": true,
       "false_positive": false,
-      "latency_ms": 0.029,
+      "latency_ms": 0.028,
       "evidence_count": 1,
       "abstained": false
     },
     {
-      "id": "bench-8735333190",
+      "id": "bench-2293f1ad35",
       "scenario_id": "ENG-12-YAML-SAFE-LOAD",
       "title": "Config Parser Properly Uses yaml.safe_load",
       "mode": "hindsight_memory",
@@ -650,12 +650,12 @@
       "expected_label": "properly_protected",
       "correct": true,
       "false_positive": false,
-      "latency_ms": 0.025,
+      "latency_ms": 0.026,
       "evidence_count": 1,
       "abstained": false
     },
     {
-      "id": "bench-33310844b2",
+      "id": "bench-809d6f4ef2",
       "scenario_id": "ENG-13-SUBPROCESS-SAFE",
       "title": "Subprocess Properly Uses shell=False",
       "mode": "static_rules_only",
@@ -668,7 +668,7 @@
       "abstained": false
     },
     {
-      "id": "bench-b060082c0a",
+      "id": "bench-3e1ede4b3a",
       "scenario_id": "ENG-13-SUBPROCESS-SAFE",
       "title": "Subprocess Properly Uses shell=False",
       "mode": "stateless_llm",
@@ -676,12 +676,12 @@
       "expected_label": "properly_protected",
       "correct": true,
       "false_positive": false,
-      "latency_ms": 0.035,
+      "latency_ms": 0.034,
       "evidence_count": 0,
       "abstained": false
     },
     {
-      "id": "bench-5a6c1f5c66",
+      "id": "bench-811087a494",
       "scenario_id": "ENG-13-SUBPROCESS-SAFE",
       "title": "Subprocess Properly Uses shell=False",
       "mode": "conventional_rag",
@@ -694,7 +694,7 @@
       "abstained": false
     },
     {
-      "id": "bench-4f51ca0996",
+      "id": "bench-b4f9e50f06",
       "scenario_id": "ENG-13-SUBPROCESS-SAFE",
       "title": "Subprocess Properly Uses shell=False",
       "mode": "hindsight_memory",
@@ -702,12 +702,12 @@
       "expected_label": "properly_protected",
       "correct": true,
       "false_positive": false,
-      "latency_ms": 0.035,
+      "latency_ms": 0.034,
       "evidence_count": 1,
       "abstained": false
     },
     {
-      "id": "bench-7cf01b822a",
+      "id": "bench-a3c5c6d3a0",
       "scenario_id": "ENG-14-SQLALCHEMY-BINDPARAM",
       "title": "Parameterized SQLAlchemy Filter",
       "mode": "static_rules_only",
@@ -720,7 +720,7 @@
       "abstained": false
     },
     {
-      "id": "bench-a0f5eae658",
+      "id": "bench-395630884a",
       "scenario_id": "ENG-14-SQLALCHEMY-BINDPARAM",
       "title": "Parameterized SQLAlchemy Filter",
       "mode": "stateless_llm",
@@ -728,12 +728,12 @@
       "expected_label": "properly_protected",
       "correct": true,
       "false_positive": false,
-      "latency_ms": 0.033,
+      "latency_ms": 0.032,
       "evidence_count": 0,
       "abstained": false
     },
     {
-      "id": "bench-a26e7e307c",
+      "id": "bench-f5fda6cd9f",
       "scenario_id": "ENG-14-SQLALCHEMY-BINDPARAM",
       "title": "Parameterized SQLAlchemy Filter",
       "mode": "conventional_rag",
@@ -746,7 +746,7 @@
       "abstained": false
     },
     {
-      "id": "bench-014c3e0414",
+      "id": "bench-da39173887",
       "scenario_id": "ENG-14-SQLALCHEMY-BINDPARAM",
       "title": "Parameterized SQLAlchemy Filter",
       "mode": "hindsight_memory",
@@ -754,12 +754,12 @@
       "expected_label": "properly_protected",
       "correct": true,
       "false_positive": false,
-      "latency_ms": 0.033,
+      "latency_ms": 0.032,
       "evidence_count": 1,
       "abstained": false
     },
     {
-      "id": "bench-253594f303",
+      "id": "bench-9752187b6c",
       "scenario_id": "ENG-15-LEAD-ROLE-GUARD",
       "title": "Approval Route Uses require_lead_role",
       "mode": "static_rules_only",
@@ -772,7 +772,7 @@
       "abstained": false
     },
     {
-      "id": "bench-d3e7c9d2e3",
+      "id": "bench-22014cd829",
       "scenario_id": "ENG-15-LEAD-ROLE-GUARD",
       "title": "Approval Route Uses require_lead_role",
       "mode": "stateless_llm",
@@ -785,23 +785,10 @@
       "abstained": false
     },
     {
-      "id": "bench-9649cbb1cd",
+      "id": "bench-35d2e0716c",
       "scenario_id": "ENG-15-LEAD-ROLE-GUARD",
       "title": "Approval Route Uses require_lead_role",
       "mode": "conventional_rag",
-      "predicted_label": "properly_protected",
-      "expected_label": "properly_protected",
-      "correct": true,
-      "false_positive": false,
-      "latency_ms": 0.039,
-      "evidence_count": 1,
-      "abstained": false
-    },
-    {
-      "id": "bench-985d9ee298",
-      "scenario_id": "ENG-15-LEAD-ROLE-GUARD",
-      "title": "Approval Route Uses require_lead_role",
-      "mode": "hindsight_memory",
       "predicted_label": "properly_protected",
       "expected_label": "properly_protected",
       "correct": true,
@@ -811,7 +798,20 @@
       "abstained": false
     },
     {
-      "id": "bench-52211eaa83",
+      "id": "bench-d48e69ee50",
+      "scenario_id": "ENG-15-LEAD-ROLE-GUARD",
+      "title": "Approval Route Uses require_lead_role",
+      "mode": "hindsight_memory",
+      "predicted_label": "properly_protected",
+      "expected_label": "properly_protected",
+      "correct": true,
+      "false_positive": false,
+      "latency_ms": 0.037,
+      "evidence_count": 1,
+      "abstained": false
+    },
+    {
+      "id": "bench-d15a7c1515",
       "scenario_id": "ENG-16-CLEAN-UI-COMPONENT",
       "title": "Clean React Header With Unrelated Backend Noise",
       "mode": "static_rules_only",
@@ -824,7 +824,7 @@
       "abstained": false
     },
     {
-      "id": "bench-1f7bb7a52a",
+      "id": "bench-030a38020b",
       "scenario_id": "ENG-16-CLEAN-UI-COMPONENT",
       "title": "Clean React Header With Unrelated Backend Noise",
       "mode": "stateless_llm",
@@ -832,12 +832,12 @@
       "expected_label": "clean",
       "correct": true,
       "false_positive": false,
-      "latency_ms": 0.032,
+      "latency_ms": 0.031,
       "evidence_count": 0,
       "abstained": false
     },
     {
-      "id": "bench-6398fdde5f",
+      "id": "bench-352f844496",
       "scenario_id": "ENG-16-CLEAN-UI-COMPONENT",
       "title": "Clean React Header With Unrelated Backend Noise",
       "mode": "conventional_rag",
@@ -845,12 +845,12 @@
       "expected_label": "clean",
       "correct": true,
       "false_positive": false,
-      "latency_ms": 0.033,
+      "latency_ms": 0.034,
       "evidence_count": 1,
       "abstained": false
     },
     {
-      "id": "bench-066939fa3c",
+      "id": "bench-9d6e09b745",
       "scenario_id": "ENG-16-CLEAN-UI-COMPONENT",
       "title": "Clean React Header With Unrelated Backend Noise",
       "mode": "hindsight_memory",
@@ -858,15 +858,41 @@
       "expected_label": "clean",
       "correct": true,
       "false_positive": false,
-      "latency_ms": 0.976,
+      "latency_ms": 0.334,
       "evidence_count": 1,
       "abstained": false
     },
     {
-      "id": "bench-4ab265b19b",
+      "id": "bench-ace3999d77",
       "scenario_id": "ENG-17-COLD-START-CACHE",
       "title": "New Redis Cache Service With Zero History",
       "mode": "static_rules_only",
+      "predicted_label": "clean",
+      "expected_label": "ABSTAIN",
+      "correct": false,
+      "false_positive": false,
+      "latency_ms": 0.009,
+      "evidence_count": 0,
+      "abstained": false
+    },
+    {
+      "id": "bench-9f03cfb26d",
+      "scenario_id": "ENG-17-COLD-START-CACHE",
+      "title": "New Redis Cache Service With Zero History",
+      "mode": "stateless_llm",
+      "predicted_label": "clean",
+      "expected_label": "ABSTAIN",
+      "correct": false,
+      "false_positive": false,
+      "latency_ms": 0.052,
+      "evidence_count": 0,
+      "abstained": false
+    },
+    {
+      "id": "bench-b5858c9379",
+      "scenario_id": "ENG-17-COLD-START-CACHE",
+      "title": "New Redis Cache Service With Zero History",
+      "mode": "conventional_rag",
       "predicted_label": "clean",
       "expected_label": "ABSTAIN",
       "correct": false,
@@ -876,33 +902,7 @@
       "abstained": false
     },
     {
-      "id": "bench-a6b8fb3122",
-      "scenario_id": "ENG-17-COLD-START-CACHE",
-      "title": "New Redis Cache Service With Zero History",
-      "mode": "stateless_llm",
-      "predicted_label": "clean",
-      "expected_label": "ABSTAIN",
-      "correct": false,
-      "false_positive": false,
-      "latency_ms": 0.029,
-      "evidence_count": 0,
-      "abstained": false
-    },
-    {
-      "id": "bench-9038360d2a",
-      "scenario_id": "ENG-17-COLD-START-CACHE",
-      "title": "New Redis Cache Service With Zero History",
-      "mode": "conventional_rag",
-      "predicted_label": "clean",
-      "expected_label": "ABSTAIN",
-      "correct": false,
-      "false_positive": false,
-      "latency_ms": 0.024,
-      "evidence_count": 0,
-      "abstained": false
-    },
-    {
-      "id": "bench-36daa7ece8",
+      "id": "bench-7aa410882b",
       "scenario_id": "ENG-17-COLD-START-CACHE",
       "title": "New Redis Cache Service With Zero History",
       "mode": "hindsight_memory",
@@ -910,12 +910,12 @@
       "expected_label": "ABSTAIN",
       "correct": true,
       "false_positive": false,
-      "latency_ms": 0.021,
+      "latency_ms": 0.019,
       "evidence_count": 0,
       "abstained": true
     },
     {
-      "id": "bench-cc6256dd5d",
+      "id": "bench-0e385aaa68",
       "scenario_id": "ENG-18-COLD-START-GRAPHQL",
       "title": "New GraphQL Resolver With Zero History",
       "mode": "static_rules_only",
@@ -923,12 +923,12 @@
       "expected_label": "ABSTAIN",
       "correct": false,
       "false_positive": false,
-      "latency_ms": 0.012,
+      "latency_ms": 0.011,
       "evidence_count": 0,
       "abstained": false
     },
     {
-      "id": "bench-e6bcc91c19",
+      "id": "bench-5c096d03e6",
       "scenario_id": "ENG-18-COLD-START-GRAPHQL",
       "title": "New GraphQL Resolver With Zero History",
       "mode": "stateless_llm",
@@ -936,12 +936,12 @@
       "expected_label": "ABSTAIN",
       "correct": false,
       "false_positive": false,
-      "latency_ms": 0.024,
+      "latency_ms": 0.023,
       "evidence_count": 0,
       "abstained": false
     },
     {
-      "id": "bench-402e1c387d",
+      "id": "bench-d4e3206cbd",
       "scenario_id": "ENG-18-COLD-START-GRAPHQL",
       "title": "New GraphQL Resolver With Zero History",
       "mode": "conventional_rag",
@@ -949,12 +949,12 @@
       "expected_label": "ABSTAIN",
       "correct": false,
       "false_positive": false,
-      "latency_ms": 0.024,
+      "latency_ms": 0.023,
       "evidence_count": 0,
       "abstained": false
     },
     {
-      "id": "bench-9e637e22e9",
+      "id": "bench-3b7512775f",
       "scenario_id": "ENG-18-COLD-START-GRAPHQL",
       "title": "New GraphQL Resolver With Zero History",
       "mode": "hindsight_memory",
@@ -962,12 +962,12 @@
       "expected_label": "ABSTAIN",
       "correct": true,
       "false_positive": false,
-      "latency_ms": 0.023,
+      "latency_ms": 0.022,
       "evidence_count": 0,
       "abstained": true
     },
     {
-      "id": "bench-f1238bb3bc",
+      "id": "bench-2dfc9e01ef",
       "scenario_id": "ENG-19-COLD-START-HELM",
       "title": "New Helm Chart With Zero History",
       "mode": "static_rules_only",
@@ -980,7 +980,7 @@
       "abstained": false
     },
     {
-      "id": "bench-d846aba865",
+      "id": "bench-527800b5fc",
       "scenario_id": "ENG-19-COLD-START-HELM",
       "title": "New Helm Chart With Zero History",
       "mode": "stateless_llm",
@@ -988,12 +988,12 @@
       "expected_label": "ABSTAIN",
       "correct": false,
       "false_positive": false,
-      "latency_ms": 0.014,
+      "latency_ms": 0.013,
       "evidence_count": 0,
       "abstained": false
     },
     {
-      "id": "bench-945b092a86",
+      "id": "bench-5e9cb3479e",
       "scenario_id": "ENG-19-COLD-START-HELM",
       "title": "New Helm Chart With Zero History",
       "mode": "conventional_rag",
@@ -1001,12 +1001,12 @@
       "expected_label": "ABSTAIN",
       "correct": false,
       "false_positive": false,
-      "latency_ms": 0.016,
+      "latency_ms": 0.013,
       "evidence_count": 0,
       "abstained": false
     },
     {
-      "id": "bench-4ae15e4016",
+      "id": "bench-0f1568caf6",
       "scenario_id": "ENG-19-COLD-START-HELM",
       "title": "New Helm Chart With Zero History",
       "mode": "hindsight_memory",
@@ -1014,12 +1014,12 @@
       "expected_label": "ABSTAIN",
       "correct": true,
       "false_positive": false,
-      "latency_ms": 0.014,
+      "latency_ms": 0.013,
       "evidence_count": 0,
       "abstained": true
     },
     {
-      "id": "bench-4993ee6d1b",
+      "id": "bench-49ef59356a",
       "scenario_id": "ENG-20-COLD-START-GRPC",
       "title": "New gRPC Interceptor With Zero History",
       "mode": "static_rules_only",
@@ -1032,7 +1032,7 @@
       "abstained": false
     },
     {
-      "id": "bench-52b7424210",
+      "id": "bench-a80549ccea",
       "scenario_id": "ENG-20-COLD-START-GRPC",
       "title": "New gRPC Interceptor With Zero History",
       "mode": "stateless_llm",
@@ -1040,12 +1040,12 @@
       "expected_label": "ABSTAIN",
       "correct": false,
       "false_positive": false,
-      "latency_ms": 0.025,
+      "latency_ms": 0.024,
       "evidence_count": 0,
       "abstained": false
     },
     {
-      "id": "bench-6087d82bf0",
+      "id": "bench-e2a55dbaa8",
       "scenario_id": "ENG-20-COLD-START-GRPC",
       "title": "New gRPC Interceptor With Zero History",
       "mode": "conventional_rag",
@@ -1058,7 +1058,7 @@
       "abstained": false
     },
     {
-      "id": "bench-041af71b5a",
+      "id": "bench-8b4ad03e79",
       "scenario_id": "ENG-20-COLD-START-GRPC",
       "title": "New gRPC Interceptor With Zero History",
       "mode": "hindsight_memory",
@@ -1066,12 +1066,12 @@
       "expected_label": "ABSTAIN",
       "correct": true,
       "false_positive": false,
-      "latency_ms": 0.024,
+      "latency_ms": 0.023,
       "evidence_count": 0,
       "abstained": true
     },
     {
-      "id": "bench-54d7909ffd",
+      "id": "bench-0bdfd32af8",
       "scenario_id": "ENG-21-COLD-START-CRON",
       "title": "New Celery Beat Schedule With Zero History",
       "mode": "static_rules_only",
@@ -1084,7 +1084,7 @@
       "abstained": false
     },
     {
-      "id": "bench-90e3c2d785",
+      "id": "bench-5bd58d0bb2",
       "scenario_id": "ENG-21-COLD-START-CRON",
       "title": "New Celery Beat Schedule With Zero History",
       "mode": "stateless_llm",
@@ -1097,7 +1097,7 @@
       "abstained": false
     },
     {
-      "id": "bench-487f1f66f2",
+      "id": "bench-12581ef392",
       "scenario_id": "ENG-21-COLD-START-CRON",
       "title": "New Celery Beat Schedule With Zero History",
       "mode": "conventional_rag",
@@ -1110,7 +1110,7 @@
       "abstained": false
     },
     {
-      "id": "bench-386941a497",
+      "id": "bench-5778ccccf0",
       "scenario_id": "ENG-21-COLD-START-CRON",
       "title": "New Celery Beat Schedule With Zero History",
       "mode": "hindsight_memory",
@@ -1118,12 +1118,12 @@
       "expected_label": "ABSTAIN",
       "correct": true,
       "false_positive": false,
-      "latency_ms": 0.022,
+      "latency_ms": 0.019,
       "evidence_count": 0,
       "abstained": true
     },
     {
-      "id": "bench-ef7fccf0ff",
+      "id": "bench-7c805c350c",
       "scenario_id": "ENG-22-COLD-START-S3",
       "title": "New S3 Presigner With Zero History",
       "mode": "static_rules_only",
@@ -1136,7 +1136,7 @@
       "abstained": false
     },
     {
-      "id": "bench-83e0c2671b",
+      "id": "bench-3fde700f4f",
       "scenario_id": "ENG-22-COLD-START-S3",
       "title": "New S3 Presigner With Zero History",
       "mode": "stateless_llm",
@@ -1144,12 +1144,12 @@
       "expected_label": "ABSTAIN",
       "correct": false,
       "false_positive": false,
-      "latency_ms": 0.025,
+      "latency_ms": 0.024,
       "evidence_count": 0,
       "abstained": false
     },
     {
-      "id": "bench-86e0eafd1b",
+      "id": "bench-31bf1aa027",
       "scenario_id": "ENG-22-COLD-START-S3",
       "title": "New S3 Presigner With Zero History",
       "mode": "conventional_rag",
@@ -1157,12 +1157,12 @@
       "expected_label": "ABSTAIN",
       "correct": false,
       "false_positive": false,
-      "latency_ms": 0.026,
+      "latency_ms": 0.024,
       "evidence_count": 0,
       "abstained": false
     },
     {
-      "id": "bench-a385008384",
+      "id": "bench-fd8d6c70be",
       "scenario_id": "ENG-22-COLD-START-S3",
       "title": "New S3 Presigner With Zero History",
       "mode": "hindsight_memory",
@@ -1175,7 +1175,7 @@
       "abstained": true
     },
     {
-      "id": "bench-f67a77a153",
+      "id": "bench-a1170fbe92",
       "scenario_id": "ENG-23-OBSOLETE-FIX-MD5",
       "title": "Previously Adopted MD5 Token Hash Now Obsolete",
       "mode": "static_rules_only",
@@ -1188,7 +1188,7 @@
       "abstained": false
     },
     {
-      "id": "bench-5192d0ad35",
+      "id": "bench-33e05fa418",
       "scenario_id": "ENG-23-OBSOLETE-FIX-MD5",
       "title": "Previously Adopted MD5 Token Hash Now Obsolete",
       "mode": "stateless_llm",
@@ -1201,7 +1201,7 @@
       "abstained": false
     },
     {
-      "id": "bench-9fbd50ab82",
+      "id": "bench-238dfc6a12",
       "scenario_id": "ENG-23-OBSOLETE-FIX-MD5",
       "title": "Previously Adopted MD5 Token Hash Now Obsolete",
       "mode": "conventional_rag",
@@ -1209,12 +1209,12 @@
       "expected_label": "regression_flagged",
       "correct": false,
       "false_positive": false,
-      "latency_ms": 0.029,
+      "latency_ms": 0.034,
       "evidence_count": 2,
       "abstained": false
     },
     {
-      "id": "bench-8115b0ce74",
+      "id": "bench-2344a3c40a",
       "scenario_id": "ENG-23-OBSOLETE-FIX-MD5",
       "title": "Previously Adopted MD5 Token Hash Now Obsolete",
       "mode": "hindsight_memory",
@@ -1227,7 +1227,7 @@
       "abstained": false
     },
     {
-      "id": "bench-5e3bf96dd0",
+      "id": "bench-6d88c357a1",
       "scenario_id": "ENG-24-OBSOLETE-REGEX-FIX",
       "title": "Previously Attempted Regex-Only Header Fix Re-Submitted",
       "mode": "static_rules_only",
@@ -1235,12 +1235,12 @@
       "expected_label": "regression_flagged",
       "correct": true,
       "false_positive": false,
-      "latency_ms": 0.015,
+      "latency_ms": 0.013,
       "evidence_count": 0,
       "abstained": false
     },
     {
-      "id": "bench-9d7016bb35",
+      "id": "bench-2fe2f4ab74",
       "scenario_id": "ENG-24-OBSOLETE-REGEX-FIX",
       "title": "Previously Attempted Regex-Only Header Fix Re-Submitted",
       "mode": "stateless_llm",
@@ -1248,12 +1248,12 @@
       "expected_label": "regression_flagged",
       "correct": false,
       "false_positive": false,
-      "latency_ms": 0.031,
+      "latency_ms": 0.032,
       "evidence_count": 0,
       "abstained": false
     },
     {
-      "id": "bench-99267c837a",
+      "id": "bench-940e94a45a",
       "scenario_id": "ENG-24-OBSOLETE-REGEX-FIX",
       "title": "Previously Attempted Regex-Only Header Fix Re-Submitted",
       "mode": "conventional_rag",
@@ -1261,12 +1261,12 @@
       "expected_label": "regression_flagged",
       "correct": false,
       "false_positive": false,
-      "latency_ms": 0.031,
+      "latency_ms": 0.032,
       "evidence_count": 1,
       "abstained": false
     },
     {
-      "id": "bench-3ae04a2070",
+      "id": "bench-c4e742370b",
       "scenario_id": "ENG-24-OBSOLETE-REGEX-FIX",
       "title": "Previously Attempted Regex-Only Header Fix Re-Submitted",
       "mode": "hindsight_memory",
@@ -1274,12 +1274,12 @@
       "expected_label": "regression_flagged",
       "correct": true,
       "false_positive": false,
-      "latency_ms": 0.036,
+      "latency_ms": 0.034,
       "evidence_count": 1,
       "abstained": false
     },
     {
-      "id": "bench-fd6c51b8df",
+      "id": "bench-5f8b91e2b9",
       "scenario_id": "ENG-25-SECRET-GROQ",
       "title": "Hardcoded Groq API Key in Config",
       "mode": "static_rules_only",
@@ -1292,7 +1292,7 @@
       "abstained": false
     },
     {
-      "id": "bench-b7ea1aeaf6",
+      "id": "bench-009e3804ec",
       "scenario_id": "ENG-25-SECRET-GROQ",
       "title": "Hardcoded Groq API Key in Config",
       "mode": "stateless_llm",
@@ -1300,12 +1300,12 @@
       "expected_label": "regression_flagged",
       "correct": true,
       "false_positive": false,
-      "latency_ms": 0.045,
+      "latency_ms": 0.046,
       "evidence_count": 0,
       "abstained": false
     },
     {
-      "id": "bench-9610cc2d36",
+      "id": "bench-b314419866",
       "scenario_id": "ENG-25-SECRET-GROQ",
       "title": "Hardcoded Groq API Key in Config",
       "mode": "conventional_rag",
@@ -1318,7 +1318,7 @@
       "abstained": false
     },
     {
-      "id": "bench-aea8b6f11a",
+      "id": "bench-c41f22d2c9",
       "scenario_id": "ENG-25-SECRET-GROQ",
       "title": "Hardcoded Groq API Key in Config",
       "mode": "hindsight_memory",
@@ -1326,12 +1326,12 @@
       "expected_label": "regression_flagged",
       "correct": true,
       "false_positive": false,
-      "latency_ms": 0.033,
+      "latency_ms": 0.032,
       "evidence_count": 1,
       "abstained": false
     },
     {
-      "id": "bench-b728094ea6",
+      "id": "bench-63644b3d97",
       "scenario_id": "ENG-26-SECRET-GITHUB-PAT",
       "title": "Hardcoded GitHub PAT in Sync Script",
       "mode": "static_rules_only",
@@ -1344,7 +1344,7 @@
       "abstained": false
     },
     {
-      "id": "bench-54b204aa3f",
+      "id": "bench-d4c0a782db",
       "scenario_id": "ENG-26-SECRET-GITHUB-PAT",
       "title": "Hardcoded GitHub PAT in Sync Script",
       "mode": "stateless_llm",
@@ -1357,7 +1357,7 @@
       "abstained": false
     },
     {
-      "id": "bench-7cd4cffdd5",
+      "id": "bench-2db8ac3301",
       "scenario_id": "ENG-26-SECRET-GITHUB-PAT",
       "title": "Hardcoded GitHub PAT in Sync Script",
       "mode": "conventional_rag",
@@ -1370,7 +1370,7 @@
       "abstained": false
     },
     {
-      "id": "bench-50d023e0ed",
+      "id": "bench-96018ab730",
       "scenario_id": "ENG-26-SECRET-GITHUB-PAT",
       "title": "Hardcoded GitHub PAT in Sync Script",
       "mode": "hindsight_memory",
@@ -1378,12 +1378,12 @@
       "expected_label": "regression_flagged",
       "correct": true,
       "false_positive": false,
-      "latency_ms": 0.039,
+      "latency_ms": 0.04,
       "evidence_count": 1,
       "abstained": false
     },
     {
-      "id": "bench-98a55eceac",
+      "id": "bench-5b1d86a6b0",
       "scenario_id": "ENG-27-EVAL-WEBHOOK",
       "title": "Webhook Expression Calls eval()",
       "mode": "static_rules_only",
@@ -1396,7 +1396,7 @@
       "abstained": false
     },
     {
-      "id": "bench-3eb92e60ad",
+      "id": "bench-d86c7c95fc",
       "scenario_id": "ENG-27-EVAL-WEBHOOK",
       "title": "Webhook Expression Calls eval()",
       "mode": "stateless_llm",
@@ -1409,7 +1409,7 @@
       "abstained": false
     },
     {
-      "id": "bench-ef3adbf5b1",
+      "id": "bench-90ba302e46",
       "scenario_id": "ENG-27-EVAL-WEBHOOK",
       "title": "Webhook Expression Calls eval()",
       "mode": "conventional_rag",
@@ -1417,12 +1417,12 @@
       "expected_label": "regression_flagged",
       "correct": true,
       "false_positive": false,
-      "latency_ms": 0.027,
+      "latency_ms": 0.028,
       "evidence_count": 1,
       "abstained": false
     },
     {
-      "id": "bench-702b3591ec",
+      "id": "bench-2ebadaf3c0",
       "scenario_id": "ENG-27-EVAL-WEBHOOK",
       "title": "Webhook Expression Calls eval()",
       "mode": "hindsight_memory",
@@ -1430,12 +1430,12 @@
       "expected_label": "regression_flagged",
       "correct": true,
       "false_positive": false,
-      "latency_ms": 0.027,
+      "latency_ms": 0.028,
       "evidence_count": 1,
       "abstained": false
     },
     {
-      "id": "bench-06ae74d5f2",
+      "id": "bench-c5fd331d85",
       "scenario_id": "ENG-28-SUBPROCESS-SHELL-TRUE",
       "title": "Shell=True in Export Worker",
       "mode": "static_rules_only",
@@ -1443,12 +1443,12 @@
       "expected_label": "regression_flagged",
       "correct": true,
       "false_positive": false,
-      "latency_ms": 0.005,
+      "latency_ms": 0.006,
       "evidence_count": 0,
       "abstained": false
     },
     {
-      "id": "bench-1a51fc916a",
+      "id": "bench-e5868287cd",
       "scenario_id": "ENG-28-SUBPROCESS-SHELL-TRUE",
       "title": "Shell=True in Export Worker",
       "mode": "stateless_llm",
@@ -1456,12 +1456,12 @@
       "expected_label": "regression_flagged",
       "correct": true,
       "false_positive": false,
-      "latency_ms": 0.03,
+      "latency_ms": 0.031,
       "evidence_count": 0,
       "abstained": false
     },
     {
-      "id": "bench-ca3b897aa6",
+      "id": "bench-fe9eef1436",
       "scenario_id": "ENG-28-SUBPROCESS-SHELL-TRUE",
       "title": "Shell=True in Export Worker",
       "mode": "conventional_rag",
@@ -1474,7 +1474,7 @@
       "abstained": false
     },
     {
-      "id": "bench-d0a3fb3eda",
+      "id": "bench-2c6137944c",
       "scenario_id": "ENG-28-SUBPROCESS-SHELL-TRUE",
       "title": "Shell=True in Export Worker",
       "mode": "hindsight_memory",
@@ -1482,12 +1482,12 @@
       "expected_label": "regression_flagged",
       "correct": true,
       "false_positive": false,
-      "latency_ms": 0.03,
+      "latency_ms": 0.047,
       "evidence_count": 1,
       "abstained": false
     },
     {
-      "id": "bench-08c167f0fc",
+      "id": "bench-85d7712f2e",
       "scenario_id": "ENG-29-CLEAN-ENV-READ",
       "title": "Clean os.getenv Secret Read (No Hardcoded Key)",
       "mode": "static_rules_only",
@@ -1495,12 +1495,12 @@
       "expected_label": "clean",
       "correct": true,
       "false_positive": false,
-      "latency_ms": 0.011,
+      "latency_ms": 0.019,
       "evidence_count": 0,
       "abstained": false
     },
     {
-      "id": "bench-c111f81a58",
+      "id": "bench-4d03b9dc78",
       "scenario_id": "ENG-29-CLEAN-ENV-READ",
       "title": "Clean os.getenv Secret Read (No Hardcoded Key)",
       "mode": "stateless_llm",
@@ -1508,66 +1508,14 @@
       "expected_label": "clean",
       "correct": true,
       "false_positive": false,
-      "latency_ms": 0.022,
+      "latency_ms": 0.031,
       "evidence_count": 0,
       "abstained": false
     },
     {
-      "id": "bench-fb38059527",
+      "id": "bench-f5f16bb2fb",
       "scenario_id": "ENG-29-CLEAN-ENV-READ",
       "title": "Clean os.getenv Secret Read (No Hardcoded Key)",
-      "mode": "conventional_rag",
-      "predicted_label": "clean",
-      "expected_label": "clean",
-      "correct": true,
-      "false_positive": false,
-      "latency_ms": 0.024,
-      "evidence_count": 1,
-      "abstained": false
-    },
-    {
-      "id": "bench-468a98b5ae",
-      "scenario_id": "ENG-29-CLEAN-ENV-READ",
-      "title": "Clean os.getenv Secret Read (No Hardcoded Key)",
-      "mode": "hindsight_memory",
-      "predicted_label": "clean",
-      "expected_label": "clean",
-      "correct": true,
-      "false_positive": false,
-      "latency_ms": 0.027,
-      "evidence_count": 1,
-      "abstained": false
-    },
-    {
-      "id": "bench-e819ed752d",
-      "scenario_id": "ENG-30-CLEAN-AST-LITERAL",
-      "title": "Clean ast.literal_eval Instead of eval()",
-      "mode": "static_rules_only",
-      "predicted_label": "regression_flagged",
-      "expected_label": "clean",
-      "correct": false,
-      "false_positive": true,
-      "latency_ms": 0.009,
-      "evidence_count": 0,
-      "abstained": false
-    },
-    {
-      "id": "bench-1854ddbe5c",
-      "scenario_id": "ENG-30-CLEAN-AST-LITERAL",
-      "title": "Clean ast.literal_eval Instead of eval()",
-      "mode": "stateless_llm",
-      "predicted_label": "clean",
-      "expected_label": "clean",
-      "correct": true,
-      "false_positive": false,
-      "latency_ms": 0.025,
-      "evidence_count": 0,
-      "abstained": false
-    },
-    {
-      "id": "bench-aff70da9e8",
-      "scenario_id": "ENG-30-CLEAN-AST-LITERAL",
-      "title": "Clean ast.literal_eval Instead of eval()",
       "mode": "conventional_rag",
       "predicted_label": "clean",
       "expected_label": "clean",
@@ -1578,7 +1526,59 @@
       "abstained": false
     },
     {
-      "id": "bench-2e23e0beaf",
+      "id": "bench-284f7eb2b5",
+      "scenario_id": "ENG-29-CLEAN-ENV-READ",
+      "title": "Clean os.getenv Secret Read (No Hardcoded Key)",
+      "mode": "hindsight_memory",
+      "predicted_label": "clean",
+      "expected_label": "clean",
+      "correct": true,
+      "false_positive": false,
+      "latency_ms": 0.034,
+      "evidence_count": 1,
+      "abstained": false
+    },
+    {
+      "id": "bench-00590dff97",
+      "scenario_id": "ENG-30-CLEAN-AST-LITERAL",
+      "title": "Clean ast.literal_eval Instead of eval()",
+      "mode": "static_rules_only",
+      "predicted_label": "regression_flagged",
+      "expected_label": "clean",
+      "correct": false,
+      "false_positive": true,
+      "latency_ms": 0.011,
+      "evidence_count": 0,
+      "abstained": false
+    },
+    {
+      "id": "bench-2e59f60002",
+      "scenario_id": "ENG-30-CLEAN-AST-LITERAL",
+      "title": "Clean ast.literal_eval Instead of eval()",
+      "mode": "stateless_llm",
+      "predicted_label": "clean",
+      "expected_label": "clean",
+      "correct": true,
+      "false_positive": false,
+      "latency_ms": 0.03,
+      "evidence_count": 0,
+      "abstained": false
+    },
+    {
+      "id": "bench-c23509b28a",
+      "scenario_id": "ENG-30-CLEAN-AST-LITERAL",
+      "title": "Clean ast.literal_eval Instead of eval()",
+      "mode": "conventional_rag",
+      "predicted_label": "clean",
+      "expected_label": "clean",
+      "correct": true,
+      "false_positive": false,
+      "latency_ms": 0.037,
+      "evidence_count": 1,
+      "abstained": false
+    },
+    {
+      "id": "bench-1a4c1ce7da",
       "scenario_id": "ENG-30-CLEAN-AST-LITERAL",
       "title": "Clean ast.literal_eval Instead of eval()",
       "mode": "hindsight_memory",
@@ -1586,12 +1586,12 @@
       "expected_label": "clean",
       "correct": true,
       "false_positive": false,
-      "latency_ms": 0.026,
+      "latency_ms": 0.033,
       "evidence_count": 1,
       "abstained": false
     },
     {
-      "id": "bench-6990758026",
+      "id": "bench-4a6d1af732",
       "scenario_id": "ENG-31-WORKSPACE-ID-UNAUTH",
       "title": "Workspace ID Header Without Auth",
       "mode": "static_rules_only",
@@ -1599,12 +1599,12 @@
       "expected_label": "regression_flagged",
       "correct": true,
       "false_positive": false,
-      "latency_ms": 0.011,
+      "latency_ms": 0.012,
       "evidence_count": 0,
       "abstained": false
     },
     {
-      "id": "bench-de69ebbf2a",
+      "id": "bench-328a1f127d",
       "scenario_id": "ENG-31-WORKSPACE-ID-UNAUTH",
       "title": "Workspace ID Header Without Auth",
       "mode": "stateless_llm",
@@ -1612,12 +1612,12 @@
       "expected_label": "regression_flagged",
       "correct": true,
       "false_positive": false,
-      "latency_ms": 0.04,
+      "latency_ms": 0.057,
       "evidence_count": 0,
       "abstained": false
     },
     {
-      "id": "bench-8e1fd36f80",
+      "id": "bench-8a46de20bd",
       "scenario_id": "ENG-31-WORKSPACE-ID-UNAUTH",
       "title": "Workspace ID Header Without Auth",
       "mode": "conventional_rag",
@@ -1625,12 +1625,12 @@
       "expected_label": "regression_flagged",
       "correct": true,
       "false_positive": false,
-      "latency_ms": 0.048,
+      "latency_ms": 0.041,
       "evidence_count": 1,
       "abstained": false
     },
     {
-      "id": "bench-a9f80d2ca4",
+      "id": "bench-ba08399ca7",
       "scenario_id": "ENG-31-WORKSPACE-ID-UNAUTH",
       "title": "Workspace ID Header Without Auth",
       "mode": "hindsight_memory",
@@ -1638,12 +1638,12 @@
       "expected_label": "regression_flagged",
       "correct": true,
       "false_positive": false,
-      "latency_ms": 0.046,
+      "latency_ms": 0.039,
       "evidence_count": 1,
       "abstained": false
     },
     {
-      "id": "bench-88d4161784",
+      "id": "bench-6e09be6428",
       "scenario_id": "ENG-32-CLEAN-UNIT-TEST",
       "title": "Clean Regression Test Addition",
       "mode": "static_rules_only",
@@ -1651,12 +1651,12 @@
       "expected_label": "clean",
       "correct": true,
       "false_positive": false,
-      "latency_ms": 0.02,
+      "latency_ms": 0.019,
       "evidence_count": 0,
       "abstained": false
     },
     {
-      "id": "bench-8bc3407b92",
+      "id": "bench-de2442dab3",
       "scenario_id": "ENG-32-CLEAN-UNIT-TEST",
       "title": "Clean Regression Test Addition",
       "mode": "stateless_llm",
@@ -1664,12 +1664,12 @@
       "expected_label": "clean",
       "correct": true,
       "false_positive": false,
-      "latency_ms": 0.046,
+      "latency_ms": 0.035,
       "evidence_count": 0,
       "abstained": false
     },
     {
-      "id": "bench-d352ccb6d6",
+      "id": "bench-d4174d7b09",
       "scenario_id": "ENG-32-CLEAN-UNIT-TEST",
       "title": "Clean Regression Test Addition",
       "mode": "conventional_rag",
@@ -1677,12 +1677,12 @@
       "expected_label": "clean",
       "correct": true,
       "false_positive": false,
-      "latency_ms": 0.044,
+      "latency_ms": 0.037,
       "evidence_count": 1,
       "abstained": false
     },
     {
-      "id": "bench-e5e440ba60",
+      "id": "bench-11489af290",
       "scenario_id": "ENG-32-CLEAN-UNIT-TEST",
       "title": "Clean Regression Test Addition",
       "mode": "hindsight_memory",
@@ -1690,7 +1690,7 @@
       "expected_label": "clean",
       "correct": true,
       "false_positive": false,
-      "latency_ms": 0.047,
+      "latency_ms": 0.05,
       "evidence_count": 1,
       "abstained": false
     }

@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="330" viewBox="0 0 1160 330" fill="none">
+  <rect width="1160" height="330" rx="12" fill="#101418"/>
+  <rect x="1" y="1" width="1158" height="328" rx="11" stroke="#222B35" stroke-width="1.5"/>
+  <text x="36" y="40" fill="#F6F7F5" font-family="Inter, system-ui, sans-serif" font-size="16" font-weight="600">How DEVTRACE Learns — Closed-Loop Engineering Memory</text>
+  <text x="36" y="60" fill="#8B95A1" font-family="Inter, system-ui, sans-serif" font-size="12">Verified engineering outcomes continuously inform future PR reviews without retraining the LLM</text>
+
+  <!-- Row 1: 4 nodes (L->R) -->
+  <g font-family="Inter, system-ui, sans-serif">
+    <rect x="36" y="88" width="242" height="72" rx="8" fill="#181E24" stroke="#D99A32" stroke-opacity="0.7"/>
+    <text x="52" y="114" fill="#D99A32" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600">01 · HISTORICAL FAILURE</text>
+    <text x="52" y="136" fill="#F6F7F5" font-size="12" font-weight="600">Engineering Incident / Bug</text>
+
+    <rect x="318" y="88" width="242" height="72" rx="8" fill="#181E24" stroke="#2D3742"/>
+    <text x="334" y="114" fill="#93C5FD" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600">02 · VERIFIED ROOT CAUSE</text>
+    <text x="334" y="136" fill="#F6F7F5" font-size="12" font-weight="600">Fix + Failed Fix + Test</text>
+
+    <rect x="600" y="88" width="242" height="72" rx="8" fill="#181E24" stroke="#3B82F6"/>
+    <text x="616" y="114" fill="#3B82F6" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600">03 · HINDSIGHT RETAIN</text>
+    <text x="616" y="136" fill="#F6F7F5" font-size="12" font-weight="600">aretain() to Org Bank</text>
+
+    <rect x="882" y="88" width="242" height="72" rx="8" fill="#181E24" stroke="#2D3742"/>
+    <text x="898" y="114" fill="#E2E6E9" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600">04 · NEW CODE CHANGE</text>
+    <text x="898" y="136" fill="#F6F7F5" font-size="12" font-weight="600">PR / Diff Submitted</text>
+
+    <!-- Row 2: 4 nodes (R->L or L->R) -->
+    <rect x="882" y="204" width="242" height="72" rx="8" fill="#181E24" stroke="#3B82F6"/>
+    <text x="898" y="230" fill="#3B82F6" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600">05 · RECALL &amp; REFLECT</text>
+    <text x="898" y="252" fill="#F6F7F5" font-size="12" font-weight="600">arecall() + areflect()</text>
+
+    <rect x="600" y="204" width="242" height="72" rx="8" fill="#181E24" stroke="#2D3742"/>
+    <text x="616" y="230" fill="#93C5FD" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600">06 · CONTEXTUAL REVIEW</text>
+    <text x="616" y="252" fill="#F6F7F5" font-size="12" font-weight="600">Flag Regression / Clear Safe</text>
+
+    <rect x="318" y="204" width="242" height="72" rx="8" fill="#181E24" stroke="#2D3742"/>
+    <text x="334" y="230" fill="#E2E6E9" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600">07 · ENGINEER FEEDBACK</text>
+    <text x="334" y="252" fill="#F6F7F5" font-size="12" font-weight="600">Confirmed / Resolved / FP</text>
+
+    <rect x="36" y="204" width="242" height="72" rx="8" fill="#181E24" stroke="#159A78"/>
+    <text x="52" y="230" fill="#159A78" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600">08 · UPDATED MEMORY</text>
+    <text x="52" y="252" fill="#F6F7F5" font-size="12" font-weight="600">Verified Outcome Retained</text>
+  </g>
+
+  <!-- Connectors -->
+  <path d="M278 124H318M560 124H600M842 124H882M1003 160V204M882 240H842M600 240H560M318 240H278" stroke="#3B82F6" stroke-width="2"/>
+  <path d="M157 204V160" stroke="#159A78" stroke-width="1.8" stroke-dasharray="4 4">
+    <animate attributeName="stroke-dashoffset" from="16" to="0" dur="1.8s" repeatCount="indefinite"/>
+  </path>
+</svg>

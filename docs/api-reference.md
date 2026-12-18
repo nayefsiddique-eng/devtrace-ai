@@ -1,27 +1,25 @@
-# API Reference — NEGOTIA AI
+# API Reference — DEVTRACE AI
 
-All endpoints are scoped by the `X-Org-Id` request header (defaults to `org-acme-manufacturing`). Interactive OpenAPI docs are available at `http://localhost:8000/docs` when running the backend.
+All protected endpoints require a signed Bearer token from `POST /api/auth/session` and matching `X-Org-Id` header (defaults to `org-acme-engineering`). Interactive OpenAPI docs are available at `http://localhost:8000/docs`.
 
 | Method | Endpoint | Purpose |
 | :--- | :--- | :--- |
 | `GET` | `/api/health` | Database, Hindsight, and LLM provider health status |
-| `GET` | `/api/dashboard` | Executive KPIs, active savings, and recent activity |
-| `GET` | `/api/requests` | List procurement requests for the organisation |
-| `POST` | `/api/requests` | Create a new procurement request |
-| `GET` | `/api/requests/{id}/evaluate` | Run deterministic TCO + Hindsight recall & reflect |
-| `POST` | `/api/requests/{id}/counterfactual` | Simulate what-if pricing or SLA guarantees |
-| `POST` | `/api/requests/{id}/approve` | Record human-in-the-loop approval/rejection |
-| `POST` | `/api/quotations/upload` | Safe `.csv` / `.pdf` quotation ingestion & sanitization |
-| `GET` | `/api/vendors` | List suppliers with recency-weighted reliability metrics |
-| `GET` | `/api/vendors/{id}` | Supplier profile, outcomes, commitments, and memories |
-| `GET` | `/api/commitments` | List supplier commitments & violation status |
-| `GET` | `/api/outcomes` | List verified procurement outcomes |
-| `POST` | `/api/outcomes` | Verify outcome & retain into Hindsight (`aretain`) |
-| `POST` | `/api/negotiations/strategy` | Generate target/fallback pricing & approval-gated email |
+| `POST` | `/api/auth/session` | Issue signed session token for synthetic demo workspaces |
+| `GET` | `/api/dashboard` | Engineering Command Centre KPIs and stability overview |
+| `GET` | `/api/repositories` | List connected repositories with stability & regression rates |
+| `POST` | `/api/repositories/import-github` | Import commits and unverified issues from GitHub |
+| `GET` | `/api/reviews` | List pull requests and code changes |
+| `POST` | `/api/reviews` | Submit a new code change or diff for review |
+| `POST` | `/api/reviews/upload` | Safe code/diff file upload & secret/injection sanitization |
+| `GET` | `/api/reviews/{id}/analyze` | Run static/contextual analysis + Hindsight recall & reflect |
+| `POST` | `/api/reviews/{id}/approve` | Record `engineering_lead` merge decision with override warnings |
+| `GET` | `/api/incidents` | List engineering incidents & verification feedback |
+| `POST` | `/api/incidents` | Record verified incident/fix (`confirmed`/`resolved` retains in Hindsight) |
+| `POST` | `/api/decisions/advise` | Engineering Decision Studio: recall ADRs & failed approaches |
 | `GET` | `/api/memory/explore` | Search Hindsight bank & build provenance graph |
-| `POST` | `/api/benchmarks/run` | Execute 3-way benchmark suite |
+| `POST` | `/api/benchmarks/run` | Execute 4-way regression benchmark suite |
 | `GET` | `/api/benchmarks/results` | Fetch latest recorded benchmark runs |
-| `POST` | `/api/demo/seed` | Seed synthetic 3-stage demonstration dataset |
-| `POST` | `/api/demo/rehabilitate` | Trigger Stage 3 adaptive vendor rehabilitation |
-| `POST` | `/api/demo/reset` | Reset synthetic demonstration dataset |
+| `POST` | `/api/demo/seed` | Seed synthetic IDOR regression demonstration |
+| `POST` | `/api/demo/reset` | Reset synthetic demonstration workspace |
 | `GET` | `/api/settings` | Non-secret runtime config & security audit logs |

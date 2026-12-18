@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" fill="none">
+  <defs>
+    <pattern id="sgrid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M 48 0 L 0 0 0 48" fill="none" stroke="#181E24" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1280" height="640" fill="#101418"/>
+  <rect width="1280" height="640" fill="url(#sgrid)"/>
+  <rect x="88" y="136" width="76" height="76" rx="14" fill="#181E24" stroke="#3B82F6" stroke-width="2.4"/>
+  <path d="M112 156V192M112 174H132L145 161M132 174L145 187" stroke="#3B82F6" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="145" cy="161" r="3.8" fill="#159A78"/>
+  <circle cx="145" cy="187" r="3.8" fill="#F6F7F5"/>
+  <text x="190" y="178" fill="#F6F7F5" font-family="Inter, system-ui, sans-serif" font-size="56" font-weight="700" letter-spacing="-1">DEVTRACE <tspan fill="#3B82F6">AI</tspan></text>
+  <text x="190" y="210" fill="#8B95A1" font-family="Inter, system-ui, sans-serif" font-size="16" font-weight="600" letter-spacing="2">ADAPTIVE ENGINEERING MEMORY &amp; REGRESSION PREVENTION</text>
+  <text x="88" y="310" fill="#F6F7F5" font-family="Inter, system-ui, sans-serif" font-size="34" font-weight="600">Every bug fixed becomes a lesson remembered.</text>
+  <text x="88" y="356" fill="#9AA4B0" font-family="Inter, system-ui, sans-serif" font-size="20">Powered by Vectorize Hindsight · Non-Executing Static Analysis · Verified-Only Retention</text>
+  <rect x="88" y="424" width="260" height="44" rx="8" fill="#181E24" stroke="#3B82F6" stroke-opacity="0.7"/>
+  <text x="218" y="452" text-anchor="middle" fill="#93C5FD" font-family="JetBrains Mono, monospace" font-size="16" font-weight="600">Retain · Recall · Reflect</text>
+  <rect x="372" y="424" width="320" height="44" rx="8" fill="#181E24" stroke="#159A78" stroke-opacity="0.6"/>
+  <text x="532" y="452" text-anchor="middle" fill="#159A78" font-family="JetBrains Mono, monospace" font-size="16" font-weight="600">100% (8/8) Live Hindsight Eval</text>
+</svg>
