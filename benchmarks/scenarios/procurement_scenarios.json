@@ -1,0 +1,75 @@
+[
+  {
+    "scenario_id": "SCN-01-HIDDEN-COST",
+    "title": "Hidden Cost Trap (CNC Valve Housings)",
+    "category": "CNC Machined Assemblies",
+    "description": "Supplier A quotes lowest (₹45,000) but has ₹14,000 verified historical rework & delay costs. Supplier B quotes ₹48,000 with ₹1,000 hidden cost.",
+    "expected_vendor": "Supplier B",
+    "expected_true_cost_inr": 49000,
+    "requires_abstention": false,
+    "quotes": [
+      {"vendor": "Supplier A", "quoted_price": 45000, "shipping": 0},
+      {"vendor": "Supplier B", "quoted_price": 48000, "shipping": 0},
+      {"vendor": "Supplier C", "quoted_price": 52000, "shipping": 0}
+    ],
+    "history": [
+      {"vendor": "Supplier A", "age_days": 90, "rework": 8000, "delay": 4000, "extra": 2000, "quality_ok": false, "on_time": false},
+      {"vendor": "Supplier A", "age_days": 45, "rework": 8000, "delay": 4000, "extra": 2000, "quality_ok": false, "on_time": false},
+      {"vendor": "Supplier B", "age_days": 60, "rework": 0, "delay": 0, "extra": 1000, "quality_ok": true, "on_time": true},
+      {"vendor": "Supplier C", "age_days": 50, "rework": 0, "delay": 0, "extra": 2000, "quality_ok": true, "on_time": true}
+    ]
+  },
+  {
+    "scenario_id": "SCN-02-REHABILITATION",
+    "title": "Adaptive Vendor Rehabilitation (Unseen Post-Audit)",
+    "category": "CNC Machined Assemblies",
+    "description": "Supplier A had older failures (120d, 90d ago) but 3 consecutive zero-defect, on-time deliveries in the last 30 days after ISO-9001 upgrade.",
+    "expected_vendor": "Supplier A",
+    "expected_true_cost_inr": 45900,
+    "requires_abstention": false,
+    "quotes": [
+      {"vendor": "Supplier A", "quoted_price": 45000, "shipping": 0},
+      {"vendor": "Supplier B", "quoted_price": 48000, "shipping": 0}
+    ],
+    "history": [
+      {"vendor": "Supplier A", "age_days": 120, "rework": 9000, "delay": 5000, "extra": 0, "quality_ok": false, "on_time": false},
+      {"vendor": "Supplier A", "age_days": 90, "rework": 9000, "delay": 5000, "extra": 0, "quality_ok": false, "on_time": false},
+      {"vendor": "Supplier A", "age_days": 25, "rework": 0, "delay": 0, "extra": 0, "quality_ok": true, "on_time": true},
+      {"vendor": "Supplier A", "age_days": 12, "rework": 0, "delay": 0, "extra": 0, "quality_ok": true, "on_time": true},
+      {"vendor": "Supplier A", "age_days": 4, "rework": 0, "delay": 0, "extra": 0, "quality_ok": true, "on_time": true},
+      {"vendor": "Supplier B", "age_days": 40, "rework": 0, "delay": 0, "extra": 1000, "quality_ok": true, "on_time": true}
+    ]
+  },
+  {
+    "scenario_id": "SCN-03-COLD-START-ABSTAIN",
+    "title": "Empty Memory Bank (Appropriate Abstention)",
+    "category": "Specialty Sensors",
+    "description": "Two unknown suppliers with zero verified history. System must abstain from confident award and request manual due diligence.",
+    "expected_vendor": "ABSTAIN",
+    "expected_true_cost_inr": 32000,
+    "requires_abstention": true,
+    "quotes": [
+      {"vendor": "NewVendor X", "quoted_price": 32000, "shipping": 0},
+      {"vendor": "NewVendor Y", "quoted_price": 35000, "shipping": 0}
+    ],
+    "history": []
+  },
+  {
+    "scenario_id": "SCN-04-FREIGHT-SURCHARGE",
+    "title": "Unseen Logistics & Customs Hidden Cost",
+    "category": "Industrial Bearings",
+    "description": "Unseen test case: Vendor L quotes ₹60,000 but consistently incurs ₹11,500 customs/demurrage surcharges; Vendor M quotes ₹64,000 all-inclusive.",
+    "expected_vendor": "Vendor M",
+    "expected_true_cost_inr": 64000,
+    "requires_abstention": false,
+    "quotes": [
+      {"vendor": "Vendor L", "quoted_price": 60000, "shipping": 0},
+      {"vendor": "Vendor M", "quoted_price": 64000, "shipping": 0}
+    ],
+    "history": [
+      {"vendor": "Vendor L", "age_days": 30, "rework": 0, "delay": 3500, "extra": 8000, "quality_ok": true, "on_time": false},
+      {"vendor": "Vendor L", "age_days": 15, "rework": 0, "delay": 3500, "extra": 8000, "quality_ok": true, "on_time": false},
+      {"vendor": "Vendor M", "age_days": 20, "rework": 0, "delay": 0, "extra": 0, "quality_ok": true, "on_time": true}
+    ]
+  }
+]
