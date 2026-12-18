@@ -28,12 +28,12 @@ async def main() -> int:
 
     retain_res = await client.aretain(
         bank_id=bank_id,
-        content="Verified Outcome: Supplier B delivered 500 valve housings in 11 days, 0% defect, INR 48,000.",
+        content="Verified Engineering Incident: acme-core-api fixed cross-org IDOR by binding org_id to AuthContext.",
         context="live_verification_script",
-        tags=[f"vendor:{org_id}-vendor-b", "quality:pass"],
+        tags=[f"repo:{org_id}-repo-core-api", "status:resolved"],
     )
-    recall_res = await client.arecall(bank_id=bank_id, query="Supplier B delivery and quality", budget="mid")
-    reflect_res = await client.areflect(bank_id=bank_id, query="Assess Supplier B reliability.", budget="low")
+    recall_res = await client.arecall(bank_id=bank_id, query="IDOR AuthContext fix", budget="mid")
+    reflect_res = await client.areflect(bank_id=bank_id, query="Summarize IDOR remediation.", budget="low")
 
     trace = {
         "status": "connected",
