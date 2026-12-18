@@ -1,10 +1,10 @@
-# Vectorize Hindsight Integration Report — NEGOTIA AI
+# Vectorize Hindsight Integration — DEVTRACE AI
 
 ## 1. Executive Summary
 
-DEVTRACE AI integrates **Vectorize Hindsight** (`hindsight-client>=1.3.2`) as its persistent institutional memory layer in [`backend/app/memory/hindsight_service.py`](../backend/app/memory/hindsight_service.py), paired with a deterministic Python regression analyzer in [`backend/app/services/regression_engine.py`](../backend/app/services/regression_engine.py) and orchestrated by [`backend/app/agents/orchestrator.py`](../backend/app/agents/orchestrator.py).
+DEVTRACE AI integrates **Vectorize Hindsight** (`hindsight-client>=1.3.3`) as its persistent institutional memory layer in [`backend/app/memory/hindsight_service.py`](../backend/app/memory/hindsight_service.py), paired with a deterministic Python regression analyzer in [`backend/app/services/regression_engine.py`](../backend/app/services/regression_engine.py) and orchestrated by [`backend/app/agents/orchestrator.py`](../backend/app/agents/orchestrator.py).
 
-> **Architectural boundary:** Hindsight provides persistent, org-isolated contextual memory (`acreate_bank`, `aretain`, `arecall`, `areflect`). It does **not** retrain or fine-tune the underlying language model; contextual improvement comes from retaining verified outcomes and recalling/reflecting on them at decision time.
+> **Architectural boundary:** Hindsight provides persistent, org-isolated contextual memory (`acreate_bank`, `aretain`, `arecall`, `areflect`). It does **not** retrain or fine-tune the underlying language model; contextual improvement comes from retaining verified engineering outcomes and recalling/reflecting on them during code review.
 
 ---
 
@@ -12,37 +12,29 @@ DEVTRACE AI integrates **Vectorize Hindsight** (`hindsight-client>=1.3.2`) as it
 
 | Operation | SDK Method | Trigger Point | Provenance & Scoping |
 | :--- | :--- | :--- | :--- |
-| **Bank Isolation** | `client.acreate_bank(...)` | First retain per org | `bank_id = f"{prefix}-{org_id}"` |
-| **Retain** | `client.aretain(...)` | `POST /api/outcomes` (only when `human_decision` in `verified`, `approved`, `modified`) | `timestamp`, `document_id=outcome.id`, `tags=["vendor:...", "category:...", "decision:...", "quality:..."]`, `metadata` |
-| **Recall** | `client.arecall(...)` | `GET /api/requests/{id}/evaluate`, `GET /api/vendors/{id}`, `POST /api/negotiations/strategy`, `GET /api/memory/explore` | `budget="mid"`, `include_entities=True`, `include_source_facts=True`, `tags=vendor_tags`, `tags_match="any"` |
-| **Reflect** | `client.areflect(...)` | Same evaluation & exploration flows | Synthesizes contradictions, failed vs. successful tactics, and rehabilitation signals |
-| **Health** | `client.aget_version()` | `GET /api/health`, `GET /api/dashboard` | Reports live connectivity vs. transparent SQLite fallback |
+| **Bank Isolation** | `client.acreate_bank(...)` | First retain per org | `bank_id = f"devtrace-{org_id}"` |
+| **Retain** | `client.aretain(...)` | `POST /api/incidents` (only when `feedback_status` in `confirmed`, `resolved`) | `timestamp`, `document_id=incident.id`, `tags=["repo:...", "pattern:...", "type:...", "status:..."]`, `metadata` |
+| **Recall** | `client.arecall(...)` | `GET /api/reviews/{id}/analyze`, `POST /api/decisions/advise`, `GET /api/memory/explore` | `budget="mid"`, `include_entities=True`, `include_source_facts=True`, `tags_match="any"` |
+| **Reflect** | `client.areflect(...)` | Same review & decision flows | Synthesizes recurring vulnerabilities, failed fixes to avoid, and component rehabilitation |
+| **Health** | `client.aget_version()` | `GET /api/health`, `GET /api/dashboard` | Reports live connectivity vs. `Verified DB Fallback` |
 
 ---
 
-## 3. Audit Findings & Remediations Implemented
+## 3. Live Mode vs. Local Fallback
 
-1. **Unverified Outcome Guard**: Added `VERIFIED_DECISIONS = ("verified", "approved", "modified")` enforcement in `retain_outcome`, `recall_and_reflect` fallback queries, contradiction detection, and `ProcurementOrchestrator` so `"rejected"` or unverified claims cannot pollute authoritative memory.
-2. **Supplier-Scoped TEMPR Recall**: Updated `arecall` to pass `tags=[f"vendor:{vid}" ...]` with `tags_match="any"` when evaluating candidate suppliers.
-3. **Strategy Adaptation in Negotiation Studio**: `build_negotiation_strategy` now extracts previously failed (`not negotiation_succeeded`) and winning tactics from verified history to inject explicit avoidance warnings and proven leverage into `leverage_points` and `talking_points`.
-
----
-
-## 4. Test Coverage Breakdown (Mocked vs. Persistence vs. Live)
-
-| Test | Type | What It Verifies | Status |
-| :--- | :--- | :--- | :--- |
-| `test_stage1_hidden_cost_recommendation` | End-to-End API (SQLite) | Hidden costs shift recommendation from Supplier A (`₹59k`) to Supplier B (`₹49k`) | **Passed** |
-| `test_stage3_adaptive_vendor_rehabilitation` | End-to-End API (SQLite) | Recent clean deliveries contradict older failures and rehabilitate Supplier A | **Passed** |
-| `test_empty_memory_abstention` | End-to-End API (SQLite) | Zero-history suppliers trigger explicit abstention (`recommended_vendor_id=None`) | **Passed** |
-| `test_org_isolation` | End-to-End API (SQLite) | `org-beta` cannot access `org-alpha` requests or memory bank | **Passed** |
-| `test_persistence_across_app_restarts` | File-backed SQLite across 2 engines | Outcomes & strategies persist across separate application sessions | **Passed** |
-| `test_unverified_rejected_outcome_not_authoritative` | Mocked `Hindsight` client | `rejected` outcomes do not call `aretain` | **Passed** |
-| `test_hindsight_retain_and_recall_called_with_org_bank` | Mocked `Hindsight` client | `aretain` receives `bank_id="negotia-org-hs-mock"` | **Passed** |
-| `test_live_hindsight_roundtrip` | **Real Live Hindsight Server** | Live `acreate_bank` → `aretain` → `arecall` → `areflect` | **Skipped** (requires `HINDSIGHT_LIVE_TEST=1` + running Hindsight server) |
+- **Strict Live Mode (`HINDSIGHT_STRICT_LIVE=true`)**: Disables SQLite fallback so any Hindsight connectivity or retention failure raises immediately. Verified live against `https://api.hindsight.vectorize.io` (`test_live_hindsight_roundtrip`, `PR #204` / `PR #205` E2E demo, and 8-scenario live benchmark).
+- **Local Fallback Mode (`HINDSIGHT_STRICT_LIVE=false`)**: If no Hindsight server is reachable, `HindsightService` transparently queries verified SQLite records (`feedback_status in ("confirmed", "resolved")`) and labels the UI badge as **Verified DB Fallback**.
 
 ---
 
-## 5. Known Limitations
+## 4. Governance & Verification
 
-- **Local Environment**: Docker and `HINDSIGHT_API_KEY` are not configured in this local environment, so live Hindsight server round-trips are verified via a gated integration test (`HINDSIGHT_LIVE_TEST=1`) while local execution runs in transparent `Verified DB Fallback` mode.
+- **Verified-Only Retention Guard**: Unconfirmed GitHub issues (`requires_investigation`), `false_positive` alerts, and `not_applicable` items are never retained into Hindsight.
+- **Automated Tests** ([`backend/tests/test_devtrace.py`](../backend/tests/test_devtrace.py)):
+  - `test_signature_demo_idor_regression_and_protected_lookalike` (Offline/Fallback) — **Passed**
+  - `test_empty_memory_abstention` (Offline/Fallback) — **Passed**
+  - `test_security_auth_idor_rbac_and_prompt_injection` (Offline/Fallback) — **Passed**
+  - `test_verified_only_hindsight_retention` (Mocked `Hindsight` client) — **Passed**
+  - `test_benchmark_reproducibility` (Offline/Fallback) — **Passed**
+  - `test_cross_framework_generalised_regression_and_protected_lookalikes` (Offline/Fallback) — **Passed**
+  - `test_live_hindsight_roundtrip` (**Live Hindsight Cloud**, `HINDSIGHT_LIVE_TEST=1`) — **Passed**
