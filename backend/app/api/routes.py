@@ -75,6 +75,23 @@ async def health_check(db: Session = Depends(get_db)):
 
 @router.post("/auth/session", response_model=SessionOut)
 def create_auth_session(payload: SessionRequest):
+    """
+    Issue a signed session token.
+    Self-service role/org selection is strictly restricted to isolated synthetic
+    demo organisations when ALLOW_DEMO_AUTH=true. Arbitrary orgs cannot be claimed.
+    """
+    settings = get_settings()
+    if not settings.allow_demo_auth:
+        raise HTTPException(
+            status_code=403,
+            detail="Self-service demo session issuance is disabled in this environment.",
+        )
+    allowed_demo_orgs = {settings.default_org_id}
+    if payload.org_id not in allowed_demo_orgs and not payload.org_id.startswith("org-demo-"):
+        raise HTTPException(
+            status_code=403,
+            detail="Self-service sessions are restricted to the synthetic demo workspace (org-acme-manufacturing or org-demo-*).",
+        )
     token = create_session_token(
         user_id=payload.user_id,
         org_id=payload.org_id,

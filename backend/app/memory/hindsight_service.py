@@ -134,6 +134,8 @@ class HindsightService:
             mem_id = str(getattr(resp, "operation_id", None) or outcome.id)
             return True, mem_id
         except Exception as exc:
+            if self.settings.hindsight_strict_live:
+                raise RuntimeError(f"HINDSIGHT_STRICT_LIVE=true: retain failed: {exc}") from exc
             logger.warning("Hindsight retain failed (falling back to SQLite record): %s", exc)
             return False, None
 
@@ -198,6 +200,8 @@ class HindsightService:
             clean_reflect, _ = sanitize_untrusted_text(reflect_resp.text, max_length=2500)
             reflection_summary = clean_reflect
         except Exception as exc:
+            if self.settings.hindsight_strict_live:
+                raise RuntimeError(f"HINDSIGHT_STRICT_LIVE=true: recall/reflect failed: {exc}") from exc
             logger.info("Hindsight live recall/reflect unavailable (%s); using verified DB fallback.", exc)
 
         # If Hindsight is not running, build transparent fallback from verified SQLite outcomes only

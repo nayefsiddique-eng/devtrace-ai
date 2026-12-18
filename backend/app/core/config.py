@@ -1,3 +1,4 @@
+import secrets
 from functools import lru_cache
 from typing import List
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -21,6 +22,7 @@ class Settings(BaseSettings):
     hindsight_api_key: str = ""
     hindsight_bank_prefix: str = "negotia"
     hindsight_timeout_seconds: float = 15.0
+    hindsight_strict_live: bool = False
 
     llm_provider: str = "groq"
     llm_model: str = "llama-3.3-70b-versatile"
@@ -31,8 +33,9 @@ class Settings(BaseSettings):
     max_upload_size_mb: int = 10
     rate_limit_requests_per_minute: int = 120
     default_org_id: str = "org-acme-manufacturing"
-    auth_secret_key: str = "negotia-dev-ephemeral-secret-change-in-prod"
+    auth_secret_key: str = secrets.token_urlsafe(32)
     session_ttl_seconds: int = 86400
+    allow_demo_auth: bool = True
 
     @property
     def cors_origins(self) -> List[str]:

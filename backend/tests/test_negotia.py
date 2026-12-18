@@ -162,6 +162,30 @@ def test_security_auth_idor_and_rbac_regression(client: TestClient):
     )
     assert forbidden.status_code == 403
 
+    # 5. /api/auth/session rejects arbitrary non-demo orgs -> 403
+    arb_session = client.post(
+        "/api/auth/session",
+        json={"user_id": "attacker", "org_id": "org-victim-corp", "role": "procurement_lead"},
+    )
+    assert arb_session.status_code == 403
+
+    # 6. /api/auth/session allows synthetic demo workspace -> 200
+    demo_session = client.post(
+        "/api/auth/session",
+        json={"user_id": "judge", "org_id": "org-acme-manufacturing", "role": "viewer"},
+    )
+    assert demo_session.status_code == 200
+
+    # 7. Expired token rejected -> 401
+    import time as _t
+    with patch("app.security.auth.time.time", return_value=_t.time() - 100000):
+        expired_tok = create_session_token("u1", "org-alpha", "procurement_lead")
+    exp_resp = client.get(
+        "/api/vendors",
+        headers={"Authorization": f"Bearer {expired_tok}", "X-Org-Id": "org-alpha"},
+    )
+    assert exp_resp.status_code == 401
+
 
 def test_hindsight_retain_and_recall_called_with_org_bank(client: TestClient):
     headers = auth_headers("org-hs-mock")
