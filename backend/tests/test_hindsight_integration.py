@@ -8,6 +8,12 @@ from sqlalchemy.orm import sessionmaker
 from app.core.database import Base, get_db
 from app.main import app
 from app.memory.hindsight_service import HindsightService
+from app.security.auth import create_session_token
+
+
+def _headers(org_id: str) -> dict[str, str]:
+    tok = create_session_token("persist-user", org_id, "procurement_lead")
+    return {"Authorization": f"Bearer {tok}", "X-Org-Id": org_id}
 
 
 def test_persistence_across_app_restarts(tmp_path):
@@ -17,7 +23,7 @@ def test_persistence_across_app_restarts(tmp_path):
     """
     db_file = tmp_path / "persist_test.db"
     db_url = f"sqlite:///{db_file}"
-    headers = {"X-Org-Id": "org-persist"}
+    headers = _headers("org-persist")
 
     # Session 1: seed & record a new verified outcome
     engine1 = create_engine(db_url, connect_args={"check_same_thread": False})
@@ -99,7 +105,7 @@ def test_unverified_rejected_outcome_not_authoritative(tmp_path):
     mock_client.aretain = AsyncMock(return_value=MagicMock(operation_id="should-not-happen"))
 
     app.dependency_overrides[get_db] = override
-    headers = {"X-Org-Id": "org-unverified"}
+    headers = _headers("org-unverified")
     with patch("app.memory.hindsight_service.HindsightService._get_client", return_value=mock_client):
         with TestClient(app) as c:
             c.post("/api/demo/seed", headers=headers)

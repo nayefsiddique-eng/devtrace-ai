@@ -164,10 +164,24 @@ class ApprovalAction(BaseModel):
 
 
 class BenchmarkExecuteRequest(BaseModel):
-    modes: list[Literal["stateless", "db_retrieval", "hindsight"]] = Field(
-        default=["stateless", "db_retrieval", "hindsight"]
+    modes: list[Literal["price_only", "stateless_tco", "competitive_retrieval", "hindsight_memory"]] = Field(
+        default=["price_only", "stateless_tco", "competitive_retrieval", "hindsight_memory"]
     )
     use_live_llm: bool = False
+
+
+class SessionRequest(BaseModel):
+    user_id: str = Field(default="rohan-new-lead", min_length=2, max_length=80)
+    org_id: str = Field(default="org-acme-manufacturing", min_length=3, max_length=64)
+    role: Literal["procurement_lead", "viewer"] = "procurement_lead"
+
+
+class SessionOut(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    user_id: str
+    org_id: str
+    role: str
 
 
 class HealthOut(BaseModel):

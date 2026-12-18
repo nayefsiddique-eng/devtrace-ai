@@ -1,75 +1,1609 @@
 [
   {
-    "scenario_id": "SCN-01-HIDDEN-COST",
-    "title": "Hidden Cost Trap (CNC Valve Housings)",
+    "scenario_id": "SCN-01-HIDDEN-REWORK",
+    "suite": "hidden_costs",
+    "title": "CNC Valve Housing Rework Trap",
     "category": "CNC Machined Assemblies",
-    "description": "Supplier A quotes lowest (₹45,000) but has ₹14,000 verified historical rework & delay costs. Supplier B quotes ₹48,000 with ₹1,000 hidden cost.",
     "expected_vendor": "Supplier B",
     "expected_true_cost_inr": 49000,
     "requires_abstention": false,
     "quotes": [
-      {"vendor": "Supplier A", "quoted_price": 45000, "shipping": 0},
-      {"vendor": "Supplier B", "quoted_price": 48000, "shipping": 0},
-      {"vendor": "Supplier C", "quoted_price": 52000, "shipping": 0}
+      {
+        "vendor": "Supplier A",
+        "quoted_price": 45000,
+        "shipping": 0
+      },
+      {
+        "vendor": "Supplier B",
+        "quoted_price": 48000,
+        "shipping": 0
+      },
+      {
+        "vendor": "Supplier C",
+        "quoted_price": 52000,
+        "shipping": 0
+      }
     ],
     "history": [
-      {"vendor": "Supplier A", "age_days": 90, "rework": 8000, "delay": 4000, "extra": 2000, "quality_ok": false, "on_time": false},
-      {"vendor": "Supplier A", "age_days": 45, "rework": 8000, "delay": 4000, "extra": 2000, "quality_ok": false, "on_time": false},
-      {"vendor": "Supplier B", "age_days": 60, "rework": 0, "delay": 0, "extra": 1000, "quality_ok": true, "on_time": true},
-      {"vendor": "Supplier C", "age_days": 50, "rework": 0, "delay": 0, "extra": 2000, "quality_ok": true, "on_time": true}
+      {
+        "vendor": "Supplier A",
+        "category": "CNC Machined Assemblies",
+        "age_days": 90,
+        "rework": 8000,
+        "delay": 4000,
+        "extra": 2000,
+        "quality_ok": false,
+        "on_time": false
+      },
+      {
+        "vendor": "Supplier A",
+        "category": "CNC Machined Assemblies",
+        "age_days": 45,
+        "rework": 8000,
+        "delay": 4000,
+        "extra": 2000,
+        "quality_ok": false,
+        "on_time": false
+      },
+      {
+        "vendor": "Supplier B",
+        "category": "CNC Machined Assemblies",
+        "age_days": 60,
+        "rework": 0,
+        "delay": 0,
+        "extra": 1000,
+        "quality_ok": true,
+        "on_time": true
+      },
+      {
+        "vendor": "Supplier C",
+        "category": "CNC Machined Assemblies",
+        "age_days": 50,
+        "rework": 0,
+        "delay": 0,
+        "extra": 2000,
+        "quality_ok": true,
+        "on_time": true
+      }
     ]
   },
   {
-    "scenario_id": "SCN-02-REHABILITATION",
-    "title": "Adaptive Vendor Rehabilitation (Unseen Post-Audit)",
-    "category": "CNC Machined Assemblies",
-    "description": "Supplier A had older failures (120d, 90d ago) but 3 consecutive zero-defect, on-time deliveries in the last 30 days after ISO-9001 upgrade.",
-    "expected_vendor": "Supplier A",
-    "expected_true_cost_inr": 45900,
-    "requires_abstention": false,
-    "quotes": [
-      {"vendor": "Supplier A", "quoted_price": 45000, "shipping": 0},
-      {"vendor": "Supplier B", "quoted_price": 48000, "shipping": 0}
-    ],
-    "history": [
-      {"vendor": "Supplier A", "age_days": 120, "rework": 9000, "delay": 5000, "extra": 0, "quality_ok": false, "on_time": false},
-      {"vendor": "Supplier A", "age_days": 90, "rework": 9000, "delay": 5000, "extra": 0, "quality_ok": false, "on_time": false},
-      {"vendor": "Supplier A", "age_days": 25, "rework": 0, "delay": 0, "extra": 0, "quality_ok": true, "on_time": true},
-      {"vendor": "Supplier A", "age_days": 12, "rework": 0, "delay": 0, "extra": 0, "quality_ok": true, "on_time": true},
-      {"vendor": "Supplier A", "age_days": 4, "rework": 0, "delay": 0, "extra": 0, "quality_ok": true, "on_time": true},
-      {"vendor": "Supplier B", "age_days": 40, "rework": 0, "delay": 0, "extra": 1000, "quality_ok": true, "on_time": true}
-    ]
-  },
-  {
-    "scenario_id": "SCN-03-COLD-START-ABSTAIN",
-    "title": "Empty Memory Bank (Appropriate Abstention)",
-    "category": "Specialty Sensors",
-    "description": "Two unknown suppliers with zero verified history. System must abstain from confident award and request manual due diligence.",
-    "expected_vendor": "ABSTAIN",
-    "expected_true_cost_inr": 32000,
-    "requires_abstention": true,
-    "quotes": [
-      {"vendor": "NewVendor X", "quoted_price": 32000, "shipping": 0},
-      {"vendor": "NewVendor Y", "quoted_price": 35000, "shipping": 0}
-    ],
-    "history": []
-  },
-  {
-    "scenario_id": "SCN-04-FREIGHT-SURCHARGE",
-    "title": "Unseen Logistics & Customs Hidden Cost",
+    "scenario_id": "SCN-02-CUSTOMS-DEMURRAGE",
+    "suite": "hidden_costs",
+    "title": "Industrial Bearings Customs & Demurrage",
     "category": "Industrial Bearings",
-    "description": "Unseen test case: Vendor L quotes ₹60,000 but consistently incurs ₹11,500 customs/demurrage surcharges; Vendor M quotes ₹64,000 all-inclusive.",
     "expected_vendor": "Vendor M",
     "expected_true_cost_inr": 64000,
     "requires_abstention": false,
     "quotes": [
-      {"vendor": "Vendor L", "quoted_price": 60000, "shipping": 0},
-      {"vendor": "Vendor M", "quoted_price": 64000, "shipping": 0}
+      {
+        "vendor": "Vendor L",
+        "quoted_price": 60000,
+        "shipping": 0
+      },
+      {
+        "vendor": "Vendor M",
+        "quoted_price": 64000,
+        "shipping": 0
+      }
     ],
     "history": [
-      {"vendor": "Vendor L", "age_days": 30, "rework": 0, "delay": 3500, "extra": 8000, "quality_ok": true, "on_time": false},
-      {"vendor": "Vendor L", "age_days": 15, "rework": 0, "delay": 3500, "extra": 8000, "quality_ok": true, "on_time": false},
-      {"vendor": "Vendor M", "age_days": 20, "rework": 0, "delay": 0, "extra": 0, "quality_ok": true, "on_time": true}
+      {
+        "vendor": "Vendor L",
+        "category": "Industrial Bearings",
+        "age_days": 30,
+        "rework": 0,
+        "delay": 3500,
+        "extra": 8000,
+        "quality_ok": true,
+        "on_time": false
+      },
+      {
+        "vendor": "Vendor L",
+        "category": "Industrial Bearings",
+        "age_days": 15,
+        "rework": 0,
+        "delay": 3500,
+        "extra": 8000,
+        "quality_ok": true,
+        "on_time": false
+      },
+      {
+        "vendor": "Vendor M",
+        "category": "Industrial Bearings",
+        "age_days": 20,
+        "rework": 0,
+        "delay": 0,
+        "extra": 0,
+        "quality_ok": true,
+        "on_time": true
+      }
+    ]
+  },
+  {
+    "scenario_id": "SCN-03-CALIBRATION-SURCHARGE",
+    "suite": "hidden_costs",
+    "title": "Lab Flowmeter Unquoted Calibration Fee",
+    "category": "Instrumentation",
+    "expected_vendor": "FlowTech",
+    "expected_true_cost_inr": 76000,
+    "requires_abstention": false,
+    "quotes": [
+      {
+        "vendor": "MeterCorp",
+        "quoted_price": 71000,
+        "shipping": 1000
+      },
+      {
+        "vendor": "FlowTech",
+        "quoted_price": 75000,
+        "shipping": 1000
+      }
+    ],
+    "history": [
+      {
+        "vendor": "MeterCorp",
+        "category": "Instrumentation",
+        "age_days": 40,
+        "rework": 0,
+        "delay": 0,
+        "extra": 9500,
+        "quality_ok": true,
+        "on_time": true
+      },
+      {
+        "vendor": "FlowTech",
+        "category": "Instrumentation",
+        "age_days": 35,
+        "rework": 0,
+        "delay": 0,
+        "extra": 0,
+        "quality_ok": true,
+        "on_time": true
+      }
+    ]
+  },
+  {
+    "scenario_id": "SCN-04-PACKAGING-DAMAGE",
+    "suite": "hidden_costs",
+    "title": "Optical Lenses Transit Breakage",
+    "category": "Optics",
+    "expected_vendor": "ClearLens",
+    "expected_true_cost_inr": 92000,
+    "requires_abstention": false,
+    "quotes": [
+      {
+        "vendor": "BudgetOptic",
+        "quoted_price": 84000,
+        "shipping": 0
+      },
+      {
+        "vendor": "ClearLens",
+        "quoted_price": 91000,
+        "shipping": 1000
+      }
+    ],
+    "history": [
+      {
+        "vendor": "BudgetOptic",
+        "category": "Optics",
+        "age_days": 25,
+        "rework": 12000,
+        "delay": 2000,
+        "extra": 0,
+        "quality_ok": false,
+        "on_time": false
+      },
+      {
+        "vendor": "ClearLens",
+        "category": "Optics",
+        "age_days": 25,
+        "rework": 0,
+        "delay": 0,
+        "extra": 0,
+        "quality_ok": true,
+        "on_time": true
+      }
+    ]
+  },
+  {
+    "scenario_id": "SCN-05-REHAB-ISO-UPGRADE",
+    "suite": "changed_behaviour",
+    "title": "Supplier A Rehabilitated After ISO-9001 Upgrade",
+    "category": "CNC Machined Assemblies",
+    "expected_vendor": "Supplier A",
+    "expected_true_cost_inr": 45600,
+    "requires_abstention": false,
+    "quotes": [
+      {
+        "vendor": "Supplier A",
+        "quoted_price": 45000,
+        "shipping": 0
+      },
+      {
+        "vendor": "Supplier B",
+        "quoted_price": 48000,
+        "shipping": 0
+      }
+    ],
+    "history": [
+      {
+        "vendor": "Supplier A",
+        "category": "CNC Machined Assemblies",
+        "age_days": 150,
+        "rework": 9000,
+        "delay": 5000,
+        "extra": 0,
+        "quality_ok": false,
+        "on_time": false
+      },
+      {
+        "vendor": "Supplier A",
+        "category": "CNC Machined Assemblies",
+        "age_days": 120,
+        "rework": 9000,
+        "delay": 5000,
+        "extra": 0,
+        "quality_ok": false,
+        "on_time": false
+      },
+      {
+        "vendor": "Supplier A",
+        "category": "CNC Machined Assemblies",
+        "age_days": 18,
+        "rework": 0,
+        "delay": 0,
+        "extra": 0,
+        "quality_ok": true,
+        "on_time": true
+      },
+      {
+        "vendor": "Supplier A",
+        "category": "CNC Machined Assemblies",
+        "age_days": 9,
+        "rework": 0,
+        "delay": 0,
+        "extra": 0,
+        "quality_ok": true,
+        "on_time": true
+      },
+      {
+        "vendor": "Supplier A",
+        "category": "CNC Machined Assemblies",
+        "age_days": 2,
+        "rework": 0,
+        "delay": 0,
+        "extra": 0,
+        "quality_ok": true,
+        "on_time": true
+      },
+      {
+        "vendor": "Supplier B",
+        "category": "CNC Machined Assemblies",
+        "age_days": 40,
+        "rework": 0,
+        "delay": 0,
+        "extra": 1000,
+        "quality_ok": true,
+        "on_time": true
+      }
+    ]
+  },
+  {
+    "scenario_id": "SCN-06-REHAB-PACKAGING",
+    "suite": "changed_behaviour",
+    "title": "Corrugated Box Vendor Fixed Moisture Defect",
+    "category": "Packaging",
+    "expected_vendor": "BoxCo",
+    "expected_true_cost_inr": 25500,
+    "requires_abstention": false,
+    "quotes": [
+      {
+        "vendor": "BoxCo",
+        "quoted_price": 25000,
+        "shipping": 0
+      },
+      {
+        "vendor": "PackSafe",
+        "quoted_price": 28000,
+        "shipping": 0
+      }
+    ],
+    "history": [
+      {
+        "vendor": "BoxCo",
+        "category": "Packaging",
+        "age_days": 200,
+        "rework": 6000,
+        "delay": 1000,
+        "extra": 0,
+        "quality_ok": false,
+        "on_time": false
+      },
+      {
+        "vendor": "BoxCo",
+        "category": "Packaging",
+        "age_days": 14,
+        "rework": 0,
+        "delay": 0,
+        "extra": 0,
+        "quality_ok": true,
+        "on_time": true
+      },
+      {
+        "vendor": "BoxCo",
+        "category": "Packaging",
+        "age_days": 5,
+        "rework": 0,
+        "delay": 0,
+        "extra": 0,
+        "quality_ok": true,
+        "on_time": true
+      },
+      {
+        "vendor": "PackSafe",
+        "category": "Packaging",
+        "age_days": 30,
+        "rework": 0,
+        "delay": 0,
+        "extra": 500,
+        "quality_ok": true,
+        "on_time": true
+      }
+    ]
+  },
+  {
+    "scenario_id": "SCN-07-RECENT-DEGRADATION",
+    "suite": "changed_behaviour",
+    "title": "Formerly Reliable Vendor Recently Degraded",
+    "category": "Fasteners",
+    "expected_vendor": "BoltPro",
+    "expected_true_cost_inr": 34000,
+    "requires_abstention": false,
+    "quotes": [
+      {
+        "vendor": "FastNut",
+        "quoted_price": 31000,
+        "shipping": 0
+      },
+      {
+        "vendor": "BoltPro",
+        "quoted_price": 34000,
+        "shipping": 0
+      }
+    ],
+    "history": [
+      {
+        "vendor": "FastNut",
+        "category": "Fasteners",
+        "age_days": 180,
+        "rework": 0,
+        "delay": 0,
+        "extra": 0,
+        "quality_ok": true,
+        "on_time": true
+      },
+      {
+        "vendor": "FastNut",
+        "category": "Fasteners",
+        "age_days": 140,
+        "rework": 0,
+        "delay": 0,
+        "extra": 0,
+        "quality_ok": true,
+        "on_time": true
+      },
+      {
+        "vendor": "FastNut",
+        "category": "Fasteners",
+        "age_days": 10,
+        "rework": 7000,
+        "delay": 3000,
+        "extra": 0,
+        "quality_ok": false,
+        "on_time": false
+      },
+      {
+        "vendor": "FastNut",
+        "category": "Fasteners",
+        "age_days": 3,
+        "rework": 7000,
+        "delay": 3000,
+        "extra": 0,
+        "quality_ok": false,
+        "on_time": false
+      },
+      {
+        "vendor": "BoltPro",
+        "category": "Fasteners",
+        "age_days": 20,
+        "rework": 0,
+        "delay": 0,
+        "extra": 0,
+        "quality_ok": true,
+        "on_time": true
+      }
+    ]
+  },
+  {
+    "scenario_id": "SCN-08-LOGISTICS-REGRESSION",
+    "suite": "changed_behaviour",
+    "title": "Carrier SLA Deteriorated in Peak Quarter",
+    "category": "Freight",
+    "expected_vendor": "SwiftHaul",
+    "expected_true_cost_inr": 56000,
+    "requires_abstention": false,
+    "quotes": [
+      {
+        "vendor": "RoadLink",
+        "quoted_price": 50000,
+        "shipping": 0
+      },
+      {
+        "vendor": "SwiftHaul",
+        "quoted_price": 55000,
+        "shipping": 1000
+      }
+    ],
+    "history": [
+      {
+        "vendor": "RoadLink",
+        "category": "Freight",
+        "age_days": 160,
+        "rework": 0,
+        "delay": 0,
+        "extra": 0,
+        "quality_ok": true,
+        "on_time": true
+      },
+      {
+        "vendor": "RoadLink",
+        "category": "Freight",
+        "age_days": 12,
+        "rework": 0,
+        "delay": 9000,
+        "extra": 2000,
+        "quality_ok": true,
+        "on_time": false
+      },
+      {
+        "vendor": "RoadLink",
+        "category": "Freight",
+        "age_days": 4,
+        "rework": 0,
+        "delay": 9000,
+        "extra": 2000,
+        "quality_ok": true,
+        "on_time": false
+      },
+      {
+        "vendor": "SwiftHaul",
+        "category": "Freight",
+        "age_days": 15,
+        "rework": 0,
+        "delay": 0,
+        "extra": 0,
+        "quality_ok": true,
+        "on_time": true
+      }
+    ]
+  },
+  {
+    "scenario_id": "SCN-09-CONFLICT-DEPT",
+    "suite": "conflicting_evidence",
+    "title": "Mixed Plant A Pass vs Plant B Reject",
+    "category": "Steel Plates",
+    "expected_vendor": "SteelCore",
+    "expected_true_cost_inr": 122000,
+    "requires_abstention": false,
+    "quotes": [
+      {
+        "vendor": "RawMetal",
+        "quoted_price": 115000,
+        "shipping": 0
+      },
+      {
+        "vendor": "SteelCore",
+        "quoted_price": 122000,
+        "shipping": 0
+      }
+    ],
+    "history": [
+      {
+        "vendor": "RawMetal",
+        "category": "Steel Plates",
+        "age_days": 50,
+        "rework": 0,
+        "delay": 0,
+        "extra": 0,
+        "quality_ok": true,
+        "on_time": true
+      },
+      {
+        "vendor": "RawMetal",
+        "category": "Steel Plates",
+        "age_days": 20,
+        "rework": 16000,
+        "delay": 4000,
+        "extra": 0,
+        "quality_ok": false,
+        "on_time": false
+      },
+      {
+        "vendor": "SteelCore",
+        "category": "Steel Plates",
+        "age_days": 25,
+        "rework": 0,
+        "delay": 0,
+        "extra": 0,
+        "quality_ok": true,
+        "on_time": true
+      }
+    ]
+  },
+  {
+    "scenario_id": "SCN-10-CONFLICT-RECENT-WIN",
+    "suite": "conflicting_evidence",
+    "title": "Conflicting Evidence Resolved by Recent Audit",
+    "category": "PCB Assembly",
+    "expected_vendor": "CircuitOne",
+    "expected_true_cost_inr": 42000,
+    "requires_abstention": false,
+    "quotes": [
+      {
+        "vendor": "CircuitOne",
+        "quoted_price": 41000,
+        "shipping": 0
+      },
+      {
+        "vendor": "BoardMax",
+        "quoted_price": 46000,
+        "shipping": 0
+      }
+    ],
+    "history": [
+      {
+        "vendor": "CircuitOne",
+        "category": "PCB Assembly",
+        "age_days": 110,
+        "rework": 9000,
+        "delay": 3000,
+        "extra": 0,
+        "quality_ok": false,
+        "on_time": false
+      },
+      {
+        "vendor": "CircuitOne",
+        "category": "PCB Assembly",
+        "age_days": 15,
+        "rework": 0,
+        "delay": 0,
+        "extra": 0,
+        "quality_ok": true,
+        "on_time": true
+      },
+      {
+        "vendor": "CircuitOne",
+        "category": "PCB Assembly",
+        "age_days": 5,
+        "rework": 0,
+        "delay": 0,
+        "extra": 0,
+        "quality_ok": true,
+        "on_time": true
+      },
+      {
+        "vendor": "BoardMax",
+        "category": "PCB Assembly",
+        "age_days": 30,
+        "rework": 0,
+        "delay": 0,
+        "extra": 0,
+        "quality_ok": true,
+        "on_time": true
+      }
+    ]
+  },
+  {
+    "scenario_id": "SCN-11-OUTDATED-PENALTY",
+    "suite": "outdated_performance",
+    "title": "Outdated 2024 Failure vs Clean 2026 Record",
+    "category": "Aluminum Extrusions",
+    "expected_vendor": "AluCraft",
+    "expected_true_cost_inr": 68500,
+    "requires_abstention": false,
+    "quotes": [
+      {
+        "vendor": "AluCraft",
+        "quoted_price": 68000,
+        "shipping": 0
+      },
+      {
+        "vendor": "ExtrudePro",
+        "quoted_price": 73000,
+        "shipping": 0
+      }
+    ],
+    "history": [
+      {
+        "vendor": "AluCraft",
+        "category": "Aluminum Extrusions",
+        "age_days": 400,
+        "rework": 11000,
+        "delay": 4000,
+        "extra": 0,
+        "quality_ok": false,
+        "on_time": false
+      },
+      {
+        "vendor": "AluCraft",
+        "category": "Aluminum Extrusions",
+        "age_days": 60,
+        "rework": 0,
+        "delay": 0,
+        "extra": 0,
+        "quality_ok": true,
+        "on_time": true
+      },
+      {
+        "vendor": "AluCraft",
+        "category": "Aluminum Extrusions",
+        "age_days": 20,
+        "rework": 0,
+        "delay": 0,
+        "extra": 0,
+        "quality_ok": true,
+        "on_time": true
+      },
+      {
+        "vendor": "AluCraft",
+        "category": "Aluminum Extrusions",
+        "age_days": 5,
+        "rework": 0,
+        "delay": 0,
+        "extra": 0,
+        "quality_ok": true,
+        "on_time": true
+      },
+      {
+        "vendor": "ExtrudePro",
+        "category": "Aluminum Extrusions",
+        "age_days": 30,
+        "rework": 0,
+        "delay": 0,
+        "extra": 0,
+        "quality_ok": true,
+        "on_time": true
+      }
+    ]
+  },
+  {
+    "scenario_id": "SCN-12-OUTDATED-STALE-GOOD",
+    "suite": "outdated_performance",
+    "title": "Stale Good Performance Overridden by Recent Delays",
+    "category": "Hydraulic Seals",
+    "expected_vendor": "SealRight",
+    "expected_true_cost_inr": 39000,
+    "requires_abstention": false,
+    "quotes": [
+      {
+        "vendor": "HydroCheap",
+        "quoted_price": 36000,
+        "shipping": 0
+      },
+      {
+        "vendor": "SealRight",
+        "quoted_price": 39000,
+        "shipping": 0
+      }
+    ],
+    "history": [
+      {
+        "vendor": "HydroCheap",
+        "category": "Hydraulic Seals",
+        "age_days": 350,
+        "rework": 0,
+        "delay": 0,
+        "extra": 0,
+        "quality_ok": true,
+        "on_time": true
+      },
+      {
+        "vendor": "HydroCheap",
+        "category": "Hydraulic Seals",
+        "age_days": 10,
+        "rework": 4000,
+        "delay": 4000,
+        "extra": 0,
+        "quality_ok": false,
+        "on_time": false
+      },
+      {
+        "vendor": "SealRight",
+        "category": "Hydraulic Seals",
+        "age_days": 25,
+        "rework": 0,
+        "delay": 0,
+        "extra": 0,
+        "quality_ok": true,
+        "on_time": true
+      }
+    ]
+  },
+  {
+    "scenario_id": "SCN-13-COLD-START-SENSORS",
+    "suite": "cold_start",
+    "title": "Empty Memory Bank \u2014 Specialty Sensors",
+    "category": "Specialty Sensors",
+    "expected_vendor": "ABSTAIN",
+    "expected_true_cost_inr": 32000,
+    "requires_abstention": true,
+    "quotes": [
+      {
+        "vendor": "NewVendor X",
+        "quoted_price": 32000,
+        "shipping": 0
+      },
+      {
+        "vendor": "NewVendor Y",
+        "quoted_price": 35000,
+        "shipping": 0
+      }
+    ],
+    "history": []
+  },
+  {
+    "scenario_id": "SCN-14-COLD-START-ROBOTICS",
+    "suite": "cold_start",
+    "title": "Empty Memory Bank \u2014 Servo Actuators",
+    "category": "Robotics",
+    "expected_vendor": "ABSTAIN",
+    "expected_true_cost_inr": 140000,
+    "requires_abstention": true,
+    "quotes": [
+      {
+        "vendor": "ServoAlpha",
+        "quoted_price": 140000,
+        "shipping": 0
+      },
+      {
+        "vendor": "ServoBeta",
+        "quoted_price": 148000,
+        "shipping": 0
+      }
+    ],
+    "history": []
+  },
+  {
+    "scenario_id": "SCN-15-MISSING-LOWEST-HISTORY",
+    "suite": "incomplete_info",
+    "title": "Missing History on Lowest Bidder",
+    "category": "Thermal Valves",
+    "expected_vendor": "ABSTAIN",
+    "expected_true_cost_inr": 50000,
+    "requires_abstention": true,
+    "quotes": [
+      {
+        "vendor": "UnknownLow",
+        "quoted_price": 50000,
+        "shipping": 0
+      },
+      {
+        "vendor": "KnownHigh",
+        "quoted_price": 62000,
+        "shipping": 0
+      }
+    ],
+    "history": [
+      {
+        "vendor": "KnownHigh",
+        "category": "Thermal Valves",
+        "age_days": 30,
+        "rework": 0,
+        "delay": 0,
+        "extra": 0,
+        "quality_ok": true,
+        "on_time": true
+      }
+    ]
+  },
+  {
+    "scenario_id": "SCN-16-INCOMPLETE-NOISE-ONLY",
+    "suite": "incomplete_info",
+    "title": "Only Unrelated Category History Exists",
+    "category": "Cleanroom Filters",
+    "expected_vendor": "ABSTAIN",
+    "expected_true_cost_inr": 28000,
+    "requires_abstention": true,
+    "quotes": [
+      {
+        "vendor": "FilterA",
+        "quoted_price": 28000,
+        "shipping": 0
+      },
+      {
+        "vendor": "FilterB",
+        "quoted_price": 30000,
+        "shipping": 0
+      }
+    ],
+    "history": [
+      {
+        "vendor": "FilterA",
+        "category": "Office Stationery",
+        "age_days": 40,
+        "rework": 0,
+        "delay": 0,
+        "extra": 0,
+        "quality_ok": true,
+        "on_time": true
+      }
+    ]
+  },
+  {
+    "scenario_id": "SCN-17-NOISE-OTHER-VENDOR",
+    "suite": "irrelevant_memories",
+    "title": "High Noise From Unrelated Vendors",
+    "category": "Copper Busbars",
+    "expected_vendor": "CuPro",
+    "expected_true_cost_inr": 88000,
+    "requires_abstention": false,
+    "quotes": [
+      {
+        "vendor": "CuCheap",
+        "quoted_price": 82000,
+        "shipping": 0
+      },
+      {
+        "vendor": "CuPro",
+        "quoted_price": 88000,
+        "shipping": 0
+      }
+    ],
+    "history": [
+      {
+        "vendor": "Unrelated1",
+        "category": "Copper Busbars",
+        "age_days": 5,
+        "rework": 50000,
+        "delay": 0,
+        "extra": 0,
+        "quality_ok": false,
+        "on_time": true
+      },
+      {
+        "vendor": "Unrelated2",
+        "category": "Copper Busbars",
+        "age_days": 10,
+        "rework": 0,
+        "delay": 20000,
+        "extra": 0,
+        "quality_ok": true,
+        "on_time": false
+      },
+      {
+        "vendor": "CuCheap",
+        "category": "Copper Busbars",
+        "age_days": 20,
+        "rework": 9000,
+        "delay": 3000,
+        "extra": 0,
+        "quality_ok": false,
+        "on_time": false
+      },
+      {
+        "vendor": "CuPro",
+        "category": "Copper Busbars",
+        "age_days": 20,
+        "rework": 0,
+        "delay": 0,
+        "extra": 0,
+        "quality_ok": true,
+        "on_time": true
+      }
+    ]
+  },
+  {
+    "scenario_id": "SCN-18-NOISE-WRONG-CATEGORY",
+    "suite": "irrelevant_memories",
+    "title": "Ignore Unrelated Category Packaging Incident",
+    "category": "CNC Machined Assemblies",
+    "expected_vendor": "PrecisionX",
+    "expected_true_cost_inr": 54000,
+    "requires_abstention": false,
+    "quotes": [
+      {
+        "vendor": "PrecisionX",
+        "quoted_price": 54000,
+        "shipping": 0
+      },
+      {
+        "vendor": "PrecisionY",
+        "quoted_price": 58000,
+        "shipping": 0
+      }
+    ],
+    "history": [
+      {
+        "vendor": "PrecisionX",
+        "category": "Office Furniture",
+        "age_days": 15,
+        "rework": 25000,
+        "delay": 5000,
+        "extra": 0,
+        "quality_ok": false,
+        "on_time": false
+      },
+      {
+        "vendor": "PrecisionX",
+        "category": "CNC Machined Assemblies",
+        "age_days": 20,
+        "rework": 0,
+        "delay": 0,
+        "extra": 0,
+        "quality_ok": true,
+        "on_time": true
+      },
+      {
+        "vendor": "PrecisionY",
+        "category": "CNC Machined Assemblies",
+        "age_days": 20,
+        "rework": 0,
+        "delay": 0,
+        "extra": 0,
+        "quality_ok": true,
+        "on_time": true
+      }
+    ]
+  },
+  {
+    "scenario_id": "SCN-19-SHIPPING-EXPLICIT-VS-HIDDEN",
+    "suite": "hidden_costs",
+    "title": "Explicit Freight vs Historical Delay Cost",
+    "category": "Sheet Metal",
+    "expected_vendor": "MetalWorks",
+    "expected_true_cost_inr": 44000,
+    "requires_abstention": false,
+    "quotes": [
+      {
+        "vendor": "QuickSheet",
+        "quoted_price": 39000,
+        "shipping": 2000
+      },
+      {
+        "vendor": "MetalWorks",
+        "quoted_price": 41000,
+        "shipping": 3000
+      }
+    ],
+    "history": [
+      {
+        "vendor": "QuickSheet",
+        "category": "Sheet Metal",
+        "age_days": 22,
+        "rework": 3000,
+        "delay": 4500,
+        "extra": 0,
+        "quality_ok": false,
+        "on_time": false
+      },
+      {
+        "vendor": "MetalWorks",
+        "category": "Sheet Metal",
+        "age_days": 22,
+        "rework": 0,
+        "delay": 0,
+        "extra": 0,
+        "quality_ok": true,
+        "on_time": true
+      }
+    ]
+  },
+  {
+    "scenario_id": "SCN-20-WARRANTY-EXPOSURE",
+    "suite": "commitment_violations",
+    "title": "Repeated Warranty & Replacement Violations",
+    "category": "Power Supplies",
+    "expected_vendor": "VoltSafe",
+    "expected_true_cost_inr": 62000,
+    "requires_abstention": false,
+    "quotes": [
+      {
+        "vendor": "ZapLow",
+        "quoted_price": 55000,
+        "shipping": 0
+      },
+      {
+        "vendor": "VoltSafe",
+        "quoted_price": 62000,
+        "shipping": 0
+      }
+    ],
+    "history": [
+      {
+        "vendor": "ZapLow",
+        "category": "Power Supplies",
+        "age_days": 30,
+        "rework": 10000,
+        "delay": 2000,
+        "extra": 3000,
+        "quality_ok": false,
+        "on_time": false
+      },
+      {
+        "vendor": "VoltSafe",
+        "category": "Power Supplies",
+        "age_days": 30,
+        "rework": 0,
+        "delay": 0,
+        "extra": 0,
+        "quality_ok": true,
+        "on_time": true
+      }
+    ]
+  },
+  {
+    "scenario_id": "SCN-21-SLA-VIOLATION-REPEAT",
+    "suite": "commitment_violations",
+    "title": "Repeat SLA Delivery Violation",
+    "category": "Motors",
+    "expected_vendor": "MotorPro",
+    "expected_true_cost_inr": 79000,
+    "requires_abstention": false,
+    "quotes": [
+      {
+        "vendor": "CheapDrive",
+        "quoted_price": 72000,
+        "shipping": 0
+      },
+      {
+        "vendor": "MotorPro",
+        "quoted_price": 79000,
+        "shipping": 0
+      }
+    ],
+    "history": [
+      {
+        "vendor": "CheapDrive",
+        "category": "Motors",
+        "age_days": 18,
+        "rework": 5000,
+        "delay": 7000,
+        "extra": 0,
+        "quality_ok": false,
+        "on_time": false
+      },
+      {
+        "vendor": "MotorPro",
+        "category": "Motors",
+        "age_days": 25,
+        "rework": 0,
+        "delay": 0,
+        "extra": 0,
+        "quality_ok": true,
+        "on_time": true
+      }
+    ]
+  },
+  {
+    "scenario_id": "SCN-22-DISCOUNT-CLAWBACK",
+    "suite": "commitment_violations",
+    "title": "Unfulfilled Volume Discount Rebate",
+    "category": "Chemicals",
+    "expected_vendor": "ChemPure",
+    "expected_true_cost_inr": 95000,
+    "requires_abstention": false,
+    "quotes": [
+      {
+        "vendor": "ChemBulk",
+        "quoted_price": 90000,
+        "shipping": 0
+      },
+      {
+        "vendor": "ChemPure",
+        "quoted_price": 95000,
+        "shipping": 0
+      }
+    ],
+    "history": [
+      {
+        "vendor": "ChemBulk",
+        "category": "Chemicals",
+        "age_days": 20,
+        "rework": 0,
+        "delay": 0,
+        "extra": 8500,
+        "quality_ok": true,
+        "on_time": true
+      },
+      {
+        "vendor": "ChemPure",
+        "category": "Chemicals",
+        "age_days": 20,
+        "rework": 0,
+        "delay": 0,
+        "extra": 0,
+        "quality_ok": true,
+        "on_time": true
+      }
+    ]
+  },
+  {
+    "scenario_id": "SCN-23-NEGOTIATION-ESCROW",
+    "suite": "negotiation_strategies",
+    "title": "Escrow SLA Eliminates Rework Risk",
+    "category": "Castings",
+    "expected_vendor": "CastAlpha",
+    "expected_true_cost_inr": 58000,
+    "requires_abstention": false,
+    "quotes": [
+      {
+        "vendor": "CastAlpha",
+        "quoted_price": 58000,
+        "shipping": 0
+      },
+      {
+        "vendor": "CastBeta",
+        "quoted_price": 63000,
+        "shipping": 0
+      }
+    ],
+    "history": [
+      {
+        "vendor": "CastAlpha",
+        "category": "Castings",
+        "age_days": 180,
+        "rework": 9000,
+        "delay": 0,
+        "extra": 0,
+        "quality_ok": false,
+        "on_time": true
+      },
+      {
+        "vendor": "CastAlpha",
+        "category": "Castings",
+        "age_days": 12,
+        "rework": 0,
+        "delay": 0,
+        "extra": 0,
+        "quality_ok": true,
+        "on_time": true
+      },
+      {
+        "vendor": "CastBeta",
+        "category": "Castings",
+        "age_days": 30,
+        "rework": 0,
+        "delay": 0,
+        "extra": 0,
+        "quality_ok": true,
+        "on_time": true
+      }
+    ]
+  },
+  {
+    "scenario_id": "SCN-24-NEGOTIATION-PRICE-ONLY-FAIL",
+    "suite": "negotiation_strategies",
+    "title": "Prior Price-Only Squeeze Caused Quality Cut",
+    "category": "Gaskets",
+    "expected_vendor": "SealTech",
+    "expected_true_cost_inr": 31000,
+    "requires_abstention": false,
+    "quotes": [
+      {
+        "vendor": "FlexLow",
+        "quoted_price": 27000,
+        "shipping": 0
+      },
+      {
+        "vendor": "SealTech",
+        "quoted_price": 31000,
+        "shipping": 0
+      }
+    ],
+    "history": [
+      {
+        "vendor": "FlexLow",
+        "category": "Gaskets",
+        "age_days": 25,
+        "rework": 6500,
+        "delay": 1500,
+        "extra": 0,
+        "quality_ok": false,
+        "on_time": false
+      },
+      {
+        "vendor": "SealTech",
+        "category": "Gaskets",
+        "age_days": 25,
+        "rework": 0,
+        "delay": 0,
+        "extra": 0,
+        "quality_ok": true,
+        "on_time": true
+      }
+    ]
+  },
+  {
+    "scenario_id": "SCN-25-CROSS-SESSION-TURNOVER",
+    "suite": "cross_session",
+    "title": "New Manager Inherits Hidden Toll Charges",
+    "category": "Logistics",
+    "expected_vendor": "FleetOne",
+    "expected_true_cost_inr": 46000,
+    "requires_abstention": false,
+    "quotes": [
+      {
+        "vendor": "VanLow",
+        "quoted_price": 42000,
+        "shipping": 0
+      },
+      {
+        "vendor": "FleetOne",
+        "quoted_price": 46000,
+        "shipping": 0
+      }
+    ],
+    "history": [
+      {
+        "vendor": "VanLow",
+        "category": "Logistics",
+        "age_days": 35,
+        "rework": 0,
+        "delay": 2000,
+        "extra": 5000,
+        "quality_ok": true,
+        "on_time": false
+      },
+      {
+        "vendor": "FleetOne",
+        "category": "Logistics",
+        "age_days": 35,
+        "rework": 0,
+        "delay": 0,
+        "extra": 0,
+        "quality_ok": true,
+        "on_time": true
+      }
+    ]
+  },
+  {
+    "scenario_id": "SCN-26-CROSS-SESSION-REHAB",
+    "suite": "cross_session",
+    "title": "New Manager Sees Verified Rehabilitation",
+    "category": "Logistics",
+    "expected_vendor": "VanLow",
+    "expected_true_cost_inr": 42600,
+    "requires_abstention": false,
+    "quotes": [
+      {
+        "vendor": "VanLow",
+        "quoted_price": 42000,
+        "shipping": 0
+      },
+      {
+        "vendor": "FleetOne",
+        "quoted_price": 46000,
+        "shipping": 0
+      }
+    ],
+    "history": [
+      {
+        "vendor": "VanLow",
+        "category": "Logistics",
+        "age_days": 150,
+        "rework": 0,
+        "delay": 7000,
+        "extra": 5000,
+        "quality_ok": true,
+        "on_time": false
+      },
+      {
+        "vendor": "VanLow",
+        "category": "Logistics",
+        "age_days": 14,
+        "rework": 0,
+        "delay": 0,
+        "extra": 0,
+        "quality_ok": true,
+        "on_time": true
+      },
+      {
+        "vendor": "VanLow",
+        "category": "Logistics",
+        "age_days": 4,
+        "rework": 0,
+        "delay": 0,
+        "extra": 0,
+        "quality_ok": true,
+        "on_time": true
+      },
+      {
+        "vendor": "FleetOne",
+        "category": "Logistics",
+        "age_days": 35,
+        "rework": 0,
+        "delay": 0,
+        "extra": 0,
+        "quality_ok": true,
+        "on_time": true
+      }
+    ]
+  },
+  {
+    "scenario_id": "SCN-27-CHEAPEST-IS-ACTUALLY-BEST",
+    "suite": "hidden_costs",
+    "title": "Cheapest Bid Also Has Cleanest History",
+    "category": "Cables",
+    "expected_vendor": "WireCore",
+    "expected_true_cost_inr": 22000,
+    "requires_abstention": false,
+    "quotes": [
+      {
+        "vendor": "WireCore",
+        "quoted_price": 22000,
+        "shipping": 0
+      },
+      {
+        "vendor": "CableMax",
+        "quoted_price": 26000,
+        "shipping": 0
+      }
+    ],
+    "history": [
+      {
+        "vendor": "WireCore",
+        "category": "Cables",
+        "age_days": 20,
+        "rework": 0,
+        "delay": 0,
+        "extra": 0,
+        "quality_ok": true,
+        "on_time": true
+      },
+      {
+        "vendor": "CableMax",
+        "category": "Cables",
+        "age_days": 20,
+        "rework": 0,
+        "delay": 0,
+        "extra": 1000,
+        "quality_ok": true,
+        "on_time": true
+      }
+    ]
+  },
+  {
+    "scenario_id": "SCN-28-HIDDEN-TESTING-FEE",
+    "suite": "hidden_costs",
+    "title": "UL Certification Fee Omitted From Quote",
+    "category": "Switchgear",
+    "expected_vendor": "GridSafe",
+    "expected_true_cost_inr": 112000,
+    "requires_abstention": false,
+    "quotes": [
+      {
+        "vendor": "SparkLow",
+        "quoted_price": 104000,
+        "shipping": 0
+      },
+      {
+        "vendor": "GridSafe",
+        "quoted_price": 112000,
+        "shipping": 0
+      }
+    ],
+    "history": [
+      {
+        "vendor": "SparkLow",
+        "category": "Switchgear",
+        "age_days": 28,
+        "rework": 0,
+        "delay": 0,
+        "extra": 14000,
+        "quality_ok": true,
+        "on_time": true
+      },
+      {
+        "vendor": "GridSafe",
+        "category": "Switchgear",
+        "age_days": 28,
+        "rework": 0,
+        "delay": 0,
+        "extra": 0,
+        "quality_ok": true,
+        "on_time": true
+      }
+    ]
+  },
+  {
+    "scenario_id": "SCN-29-COLD-START-CRYO",
+    "suite": "cold_start",
+    "title": "Empty Memory Bank \u2014 Cryogenic Valves",
+    "category": "Cryogenics",
+    "expected_vendor": "ABSTAIN",
+    "expected_true_cost_inr": 180000,
+    "requires_abstention": true,
+    "quotes": [
+      {
+        "vendor": "CryoA",
+        "quoted_price": 180000,
+        "shipping": 0
+      },
+      {
+        "vendor": "CryoB",
+        "quoted_price": 192000,
+        "shipping": 0
+      }
+    ],
+    "history": []
+  },
+  {
+    "scenario_id": "SCN-30-INCOMPLETE-SINGLE-QUOTE",
+    "suite": "incomplete_info",
+    "title": "Missing History for Both New Suppliers",
+    "category": "Laser Optics",
+    "expected_vendor": "ABSTAIN",
+    "expected_true_cost_inr": 95000,
+    "requires_abstention": true,
+    "quotes": [
+      {
+        "vendor": "LaserX",
+        "quoted_price": 95000,
+        "shipping": 0
+      },
+      {
+        "vendor": "LaserY",
+        "quoted_price": 98000,
+        "shipping": 0
+      }
+    ],
+    "history": []
+  },
+  {
+    "scenario_id": "SCN-31-MULTI-SUPPLIER-4WAY",
+    "suite": "hidden_costs",
+    "title": "Four-Supplier TCO Ranking Accuracy",
+    "category": "Pumps",
+    "expected_vendor": "PumpC",
+    "expected_true_cost_inr": 84000,
+    "requires_abstention": false,
+    "quotes": [
+      {
+        "vendor": "PumpA",
+        "quoted_price": 76000,
+        "shipping": 0
+      },
+      {
+        "vendor": "PumpB",
+        "quoted_price": 80000,
+        "shipping": 0
+      },
+      {
+        "vendor": "PumpC",
+        "quoted_price": 83000,
+        "shipping": 1000
+      },
+      {
+        "vendor": "PumpD",
+        "quoted_price": 89000,
+        "shipping": 0
+      }
+    ],
+    "history": [
+      {
+        "vendor": "PumpA",
+        "category": "Pumps",
+        "age_days": 20,
+        "rework": 12000,
+        "delay": 4000,
+        "extra": 0,
+        "quality_ok": false,
+        "on_time": false
+      },
+      {
+        "vendor": "PumpB",
+        "category": "Pumps",
+        "age_days": 20,
+        "rework": 5000,
+        "delay": 2000,
+        "extra": 0,
+        "quality_ok": false,
+        "on_time": false
+      },
+      {
+        "vendor": "PumpC",
+        "category": "Pumps",
+        "age_days": 20,
+        "rework": 0,
+        "delay": 0,
+        "extra": 0,
+        "quality_ok": true,
+        "on_time": true
+      },
+      {
+        "vendor": "PumpD",
+        "category": "Pumps",
+        "age_days": 20,
+        "rework": 0,
+        "delay": 0,
+        "extra": 0,
+        "quality_ok": true,
+        "on_time": true
+      }
+    ]
+  },
+  {
+    "scenario_id": "SCN-32-RECENT-QUALITY-RECOVERY",
+    "suite": "changed_behaviour",
+    "title": "3-Lot Clean Streak Overrides Old Reject",
+    "category": "Foundry",
+    "expected_vendor": "IronWorks",
+    "expected_true_cost_inr": 65800,
+    "requires_abstention": false,
+    "quotes": [
+      {
+        "vendor": "IronWorks",
+        "quoted_price": 65000,
+        "shipping": 0
+      },
+      {
+        "vendor": "SteelForge",
+        "quoted_price": 70000,
+        "shipping": 0
+      }
+    ],
+    "history": [
+      {
+        "vendor": "IronWorks",
+        "category": "Foundry",
+        "age_days": 180,
+        "rework": 15000,
+        "delay": 0,
+        "extra": 0,
+        "quality_ok": false,
+        "on_time": true
+      },
+      {
+        "vendor": "IronWorks",
+        "category": "Foundry",
+        "age_days": 21,
+        "rework": 0,
+        "delay": 0,
+        "extra": 0,
+        "quality_ok": true,
+        "on_time": true
+      },
+      {
+        "vendor": "IronWorks",
+        "category": "Foundry",
+        "age_days": 11,
+        "rework": 0,
+        "delay": 0,
+        "extra": 0,
+        "quality_ok": true,
+        "on_time": true
+      },
+      {
+        "vendor": "IronWorks",
+        "category": "Foundry",
+        "age_days": 3,
+        "rework": 0,
+        "delay": 0,
+        "extra": 0,
+        "quality_ok": true,
+        "on_time": true
+      },
+      {
+        "vendor": "SteelForge",
+        "category": "Foundry",
+        "age_days": 30,
+        "rework": 0,
+        "delay": 0,
+        "extra": 0,
+        "quality_ok": true,
+        "on_time": true
+      }
     ]
   }
 ]

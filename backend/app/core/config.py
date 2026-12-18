@@ -31,6 +31,8 @@ class Settings(BaseSettings):
     max_upload_size_mb: int = 10
     rate_limit_requests_per_minute: int = 120
     default_org_id: str = "org-acme-manufacturing"
+    auth_secret_key: str = "negotia-dev-ephemeral-secret-change-in-prod"
+    session_ttl_seconds: int = 86400
 
     @property
     def cors_origins(self) -> List[str]:

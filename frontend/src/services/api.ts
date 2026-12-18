@@ -8,16 +8,58 @@ export function getOrgId(): string {
 
 export function setOrgId(orgId: string): void {
   localStorage.setItem('negotia_org_id', orgId);
+  localStorage.removeItem('negotia_session_token');
+}
+
+export function getRole(): 'procurement_lead' | 'viewer' {
+  const r = localStorage.getItem('negotia_role');
+  return r === 'viewer' ? 'viewer' : 'procurement_lead';
+}
+
+export function setRole(role: 'procurement_lead' | 'viewer'): void {
+  localStorage.setItem('negotia_role', role);
+  localStorage.removeItem('negotia_session_token');
+}
+
+async function ensureSessionToken(): Promise<string> {
+  const existing = localStorage.getItem('negotia_session_token');
+  if (existing) return existing;
+
+  const res = await fetch(`${API_BASE}/auth/session`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      user_id: 'rohan-new-lead',
+      org_id: getOrgId(),
+      role: getRole(),
+    }),
+  });
+  if (!res.ok) {
+    throw new Error('Failed to obtain authenticated session token.');
+  }
+  const data = await res.json();
+  localStorage.setItem('negotia_session_token', data.access_token);
+  return data.access_token;
 }
 
 async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
   const headers = new Headers(init?.headers || {});
-  headers.set('X-Org-Id', getOrgId());
+  if (path !== '/health' && path !== '/auth/session') {
+    const token = await ensureSessionToken();
+    headers.set('Authorization', `Bearer ${token}`);
+    headers.set('X-Org-Id', getOrgId());
+  }
   if (!(init?.body instanceof FormData) && !headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json');
   }
 
-  const res = await fetch(`${API_BASE}${path}`, { ...init, headers });
+  let res = await fetch(`${API_BASE}${path}`, { ...init, headers });
+  if (res.status === 401 && path !== '/auth/session') {
+    localStorage.removeItem('negotia_session_token');
+    const fresh = await ensureSessionToken();
+    headers.set('Authorization', `Bearer ${fresh}`);
+    res = await fetch(`${API_BASE}${path}`, { ...init, headers });
+  }
   if (!res.ok) {
     const errBody = await res.json().catch(() => ({ detail: res.statusText }));
     throw new Error(errBody.detail || `Request failed (${res.status})`);

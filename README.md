@@ -101,19 +101,18 @@ NEGOTIA AI integrates `hindsight-client>=1.3.2` in [backend/app/memory/hindsight
 
 ---
 
-## 12. Real Benchmark Results
+## 12. Real Benchmark Results (32 Scenarios × 4 Configurations)
 
-Measured across the 4 reproducible scenarios in [benchmarks/scenarios/procurement_scenarios.json](benchmarks/scenarios/procurement_scenarios.json):
+Measured across **32 independent scenarios** in [benchmarks/scenarios/procurement_scenarios.json](benchmarks/scenarios/procurement_scenarios.json) (`128` evaluations; raw JSON preserved in [benchmarks/results/latest_benchmark_report.json](benchmarks/results/latest_benchmark_report.json)).
 
-<p align="center">
-  <img src="assets/diagrams/benchmark-comparison.svg" alt="Three-Way Benchmark Comparison" width="100%" />
-</p>
+> **Qualification:** Local benchmark runs evaluate the deterministic TCO engine and Hindsight-modeled memory logic (`Verified DB Fallback` mode) without a live Hindsight server or LLM API key. Live Hindsight Cloud + LLM latency/accuracy requires configuring `.env` and running `scripts/verify_live_hindsight.py`.
 
-| Mode | Accuracy | Hidden Cost Detection | Rehabilitation Adaptation | Cold-Start Abstention |
+| Configuration | Accuracy | Mean Cost Error | Cold-Start Abstention | Rehabilitation & Noise Filtering |
 | :--- | :---: | :---: | :---: | :---: |
-| **Stateless (Price-Only)** | 25% (1/4) | No | No | No |
-| **DB Retrieval (Flat Mean)** | 50% (2/4) | Yes | No | No |
-| **Hindsight Adaptive** | **100% (4/4)** | **Yes** | **Yes** | **Yes** |
+| **1. Conventional Price-Only** | 28.12% (9/32) | ₹3,062.50 | No | No |
+| **2. Stateless TCO (Cost Engine Only)** | 28.12% (9/32) | ₹2,968.75 | No | No |
+| **3. Competitive Historical Retrieval** | 75.00% (24/32) | ₹822.92 | No | No |
+| **4. Hindsight Memory Model (Local)** | **100.00% (32/32)** | **₹211.98** | **Yes** | **Yes** |
 
 Reproduce anytime via `POST /api/benchmarks/run` or the **Benchmark Lab** UI. See [docs/benchmark-results.md](docs/benchmark-results.md).
 
@@ -183,7 +182,7 @@ Full endpoint reference in [docs/api-reference.md](docs/api-reference.md) and in
 
 ## 18. Security Considerations
 
-- **Organisation Isolation**: Strict `X-Org-Id` scoping for both SQL queries and Hindsight banks (`negotia-{org_id}`).
+- **Authenticated Organisation Isolation & RBAC**: HMAC-SHA256 signed session tokens (`POST /api/auth/session`) bind `user_id`, `org_id`, and `role` (`procurement_lead` vs `viewer`). Cross-org `X-Org-Id` spoofing and unauthorized approvals are rejected with `403 Forbidden`.
 - **Prompt Injection Mitigation**: Uploaded `.csv`/`.pdf` quotations and retrieved memories are sanitized in [backend/app/security/sanitizer.py](backend/app/security/sanitizer.py).
 - **Credential Hygiene**: API keys remain server-side and are redacted from audit logs. See [SECURITY.md](SECURITY.md).
 

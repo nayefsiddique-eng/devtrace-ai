@@ -17,7 +17,8 @@ export function BenchmarkLabPage() {
   const { data, isLoading } = useQuery({ queryKey: ['benchmarks'], queryFn: api.getBenchmarks });
 
   const runMutation = useMutation({
-    mutationFn: () => api.runBenchmarks(['stateless', 'db_retrieval', 'hindsight']),
+    mutationFn: () =>
+      api.runBenchmarks(['price_only', 'stateless_tco', 'competitive_retrieval', 'hindsight_memory']),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['benchmarks'] }),
   });
 
@@ -26,11 +27,15 @@ export function BenchmarkLabPage() {
   }
 
   const runs = data.runs || [];
-  // Take latest 12 runs (4 scenarios x 3 modes)
-  const latest = runs.slice(0, 12);
-  const modes = ['stateless', 'db_retrieval', 'hindsight'];
+  const modes = ['price_only', 'stateless_tco', 'competitive_retrieval', 'hindsight_memory'];
+  const labelMap: Record<string, string> = {
+    price_only: 'Price-Only',
+    stateless_tco: 'Stateless TCO',
+    competitive_retrieval: 'Competitive Retrieval',
+    hindsight_memory: 'Hindsight Memory',
+  };
   const summary = modes.map((m) => {
-    const subset = latest.filter((r: any) => r.mode === m);
+    const subset = runs.filter((r: any) => r.mode === m).slice(0, 32);
     const acc = subset.length
       ? Math.round((subset.filter((r: any) => r.correct).length / subset.length) * 100)
       : 0;
@@ -38,11 +43,12 @@ export function BenchmarkLabPage() {
       ? Math.round(subset.reduce((s: number, r: any) => s + r.cost_error_inr, 0) / subset.length)
       : 0;
     return {
-      mode: m === 'stateless' ? 'Stateless' : m === 'db_retrieval' ? 'DB Retrieval' : 'Hindsight Adaptive',
+      mode: labelMap[m] || m,
       'Accuracy (%)': acc,
       'Avg Cost Error (₹)': avgErr,
     };
   });
+  const latest = runs.slice(0, 24);
 
   return (
     <div className="space-y-6">
@@ -51,12 +57,12 @@ export function BenchmarkLabPage() {
           <div className="flex items-center gap-2">
             <BarChart3 className="w-4 h-4 text-[#159A78]" />
             <h2 className="text-sm font-semibold text-[#18212B]">
-              Three-Way Intelligence Benchmark Laboratory
+              Four-Way Intelligence Benchmark Laboratory
             </h2>
           </div>
           <p className="text-xs text-[#68737D] mt-0.5">
-            Genuine measured comparison across 4 scenarios (Hidden Cost, Rehabilitation, Cold-Start Abstention,
-            and Unseen Logistics Surcharge).
+            Measured across {data.scenarios?.length || 32} independent scenarios comparing Price-Only,
+            Stateless TCO, Competitive Retrieval, and Hindsight Memory.
           </p>
         </div>
         <button

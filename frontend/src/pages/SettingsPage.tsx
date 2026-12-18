@@ -1,18 +1,20 @@
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Building, Server, Shield } from 'lucide-react';
-import { api, getOrgId, setOrgId } from '../services/api';
+import { api, getOrgId, getRole, setOrgId, setRole } from '../services/api';
 
 export function SettingsPage() {
   const qc = useQueryClient();
   const { data: settings } = useQuery({ queryKey: ['settings'], queryFn: api.getSettings });
   const { data: health } = useQuery({ queryKey: ['health'], queryFn: api.health });
   const [orgInput, setOrgInput] = useState(getOrgId());
+  const [roleInput, setRoleInput] = useState<'procurement_lead' | 'viewer'>(getRole());
 
   const handleOrgSwitch = (e: React.FormEvent) => {
     e.preventDefault();
     if (!orgInput.trim()) return;
     setOrgId(orgInput.trim());
+    setRole(roleInput);
     qc.invalidateQueries();
   };
 
@@ -28,17 +30,25 @@ export function SettingsPage() {
             Switch organisation ID to verify strict memory bank isolation, or keep the current organisation
             while changing managers to demonstrate institutional memory retention.
           </p>
-          <form onSubmit={handleOrgSwitch} className="flex gap-2">
+          <form onSubmit={handleOrgSwitch} className="flex flex-wrap gap-2">
             <input
               value={orgInput}
               onChange={(e) => setOrgInput(e.target.value)}
-              className="flex-1 text-xs border border-[#E2E6E9] rounded px-3 py-2 bg-[#F6F7F5]"
+              className="flex-1 min-w-[160px] text-xs border border-[#E2E6E9] rounded px-3 py-2 bg-[#F6F7F5]"
             />
+            <select
+              value={roleInput}
+              onChange={(e) => setRoleInput(e.target.value as 'procurement_lead' | 'viewer')}
+              className="text-xs border border-[#E2E6E9] rounded px-2.5 py-2 bg-[#F6F7F5]"
+            >
+              <option value="procurement_lead">procurement_lead</option>
+              <option value="viewer">viewer (Read-Only)</option>
+            </select>
             <button
               type="submit"
               className="px-4 py-2 rounded bg-[#101418] text-white text-xs font-medium hover:bg-[#181E24] cursor-pointer"
             >
-              Switch Org
+              Apply Session
             </button>
           </form>
         </div>

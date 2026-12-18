@@ -29,12 +29,14 @@ from app.schemas.procurement import (
     OutcomeCreate,
     QuotationCreate,
     RequestCreate,
+    SessionOut,
+    SessionRequest,
     VendorOut,
 )
+from app.security.auth import AuthContext, create_session_token, get_auth_context, require_lead_role
 from app.security.sanitizer import (
     redact_secrets,
     sanitize_untrusted_text,
-    validate_org_id,
     validate_upload_file,
 )
 from app.services.benchmark_runner import load_scenarios, run_benchmark_suite
@@ -71,11 +73,27 @@ async def health_check(db: Session = Depends(get_db)):
     )
 
 
+@router.post("/auth/session", response_model=SessionOut)
+def create_auth_session(payload: SessionRequest):
+    token = create_session_token(
+        user_id=payload.user_id,
+        org_id=payload.org_id,
+        role=payload.role,
+    )
+    return SessionOut(
+        access_token=token,
+        user_id=payload.user_id,
+        org_id=payload.org_id,
+        role=payload.role,
+    )
+
+
 @router.get("/dashboard")
 async def get_dashboard(
-    org_id: str = Depends(validate_org_id),
+    auth: AuthContext = Depends(get_auth_context),
     db: Session = Depends(get_db),
 ):
+    org_id = auth.org_id
     seed_demo_workspace(db, org_id)
 
     requests = db.query(ProcurementRequest).filter(ProcurementRequest.org_id == org_id).all()
@@ -164,7 +182,8 @@ async def get_dashboard(
 
 
 @router.get("/requests")
-def list_requests(org_id: str = Depends(validate_org_id), db: Session = Depends(get_db)):
+def list_requests(auth: AuthContext = Depends(get_auth_context), db: Session = Depends(get_db)):
+    org_id = auth.org_id
     seed_demo_workspace(db, org_id)
     rows = (
         db.query(ProcurementRequest)
@@ -194,9 +213,10 @@ def list_requests(org_id: str = Depends(validate_org_id), db: Session = Depends(
 @router.post("/requests")
 def create_request(
     payload: RequestCreate,
-    org_id: str = Depends(validate_org_id),
+    auth: AuthContext = Depends(require_lead_role),
     db: Session = Depends(get_db),
 ):
+    org_id = auth.org_id
     title_clean, _ = sanitize_untrusted_text(payload.title, 200)
     req = ProcurementRequest(
         id=f"req-{uuid4().hex[:8]}",
@@ -227,9 +247,10 @@ def create_request(
 @router.get("/requests/{request_id}/evaluate", response_model=DecisionRecommendation)
 async def evaluate_request(
     request_id: str,
-    org_id: str = Depends(validate_org_id),
+    auth: AuthContext = Depends(get_auth_context),
     db: Session = Depends(get_db),
 ):
+    org_id = auth.org_id
     try:
         return await orchestrator.evaluate_request(db, org_id, request_id)
     except ValueError as exc:
@@ -240,9 +261,10 @@ async def evaluate_request(
 async def run_counterfactual(
     request_id: str,
     payload: CounterfactualInput,
-    org_id: str = Depends(validate_org_id),
+    auth: AuthContext = Depends(get_auth_context),
     db: Session = Depends(get_db),
 ):
+    org_id = auth.org_id
     req = (
         db.query(ProcurementRequest)
         .filter(ProcurementRequest.id == request_id, ProcurementRequest.org_id == org_id)
@@ -292,9 +314,10 @@ async def run_counterfactual(
 async def approve_request(
     request_id: str,
     payload: ApprovalAction,
-    org_id: str = Depends(validate_org_id),
+    auth: AuthContext = Depends(require_lead_role),
     db: Session = Depends(get_db),
 ):
+    org_id = auth.org_id
     req = (
         db.query(ProcurementRequest)
         .filter(ProcurementRequest.id == request_id, ProcurementRequest.org_id == org_id)
@@ -363,9 +386,10 @@ async def approve_request(
 @router.post("/quotations")
 def create_quotation(
     payload: QuotationCreate,
-    org_id: str = Depends(validate_org_id),
+    auth: AuthContext = Depends(require_lead_role),
     db: Session = Depends(get_db),
 ):
+    org_id = auth.org_id
     notes_clean, flags = sanitize_untrusted_text(payload.notes, 2000)
     q = Quotation(
         id=f"q-{uuid4().hex[:8]}",
@@ -392,9 +416,10 @@ def create_quotation(
 async def upload_quotation_file(
     request_id: str = Form(...),
     file: UploadFile = File(...),
-    org_id: str = Depends(validate_org_id),
+    auth: AuthContext = Depends(require_lead_role),
     db: Session = Depends(get_db),
 ):
+    org_id = auth.org_id
     raw = await file.read()
     ext = validate_upload_file(file.filename, len(raw))
 
@@ -464,7 +489,8 @@ async def upload_quotation_file(
 
 
 @router.get("/vendors", response_model=list[VendorOut])
-def list_vendors(org_id: str = Depends(validate_org_id), db: Session = Depends(get_db)):
+def list_vendors(auth: AuthContext = Depends(get_auth_context), db: Session = Depends(get_db)):
+    org_id = auth.org_id
     seed_demo_workspace(db, org_id)
     vendors = db.query(Vendor).filter(Vendor.org_id == org_id).all()
     out: list[VendorOut] = []
@@ -497,9 +523,10 @@ def list_vendors(org_id: str = Depends(validate_org_id), db: Session = Depends(g
 @router.get("/vendors/{vendor_id}")
 async def get_vendor_detail(
     vendor_id: str,
-    org_id: str = Depends(validate_org_id),
+    auth: AuthContext = Depends(get_auth_context),
     db: Session = Depends(get_db),
 ):
+    org_id = auth.org_id
     vendor = db.query(Vendor).filter(Vendor.id == vendor_id, Vendor.org_id == org_id).first()
     if not vendor:
         raise HTTPException(status_code=404, detail="Vendor not found.")
@@ -557,7 +584,8 @@ async def get_vendor_detail(
 
 
 @router.get("/commitments")
-def list_commitments(org_id: str = Depends(validate_org_id), db: Session = Depends(get_db)):
+def list_commitments(auth: AuthContext = Depends(get_auth_context), db: Session = Depends(get_db)):
+    org_id = auth.org_id
     seed_demo_workspace(db, org_id)
     rows = db.query(Commitment).filter(Commitment.org_id == org_id).all()
     vendors = {v.id: v.name for v in db.query(Vendor).filter(Vendor.org_id == org_id).all()}
@@ -580,7 +608,8 @@ def list_commitments(org_id: str = Depends(validate_org_id), db: Session = Depen
 
 
 @router.get("/outcomes")
-def list_outcomes(org_id: str = Depends(validate_org_id), db: Session = Depends(get_db)):
+def list_outcomes(auth: AuthContext = Depends(get_auth_context), db: Session = Depends(get_db)):
+    org_id = auth.org_id
     seed_demo_workspace(db, org_id)
     rows = (
         db.query(ProcurementOutcome)
@@ -618,9 +647,10 @@ def list_outcomes(org_id: str = Depends(validate_org_id), db: Session = Depends(
 @router.post("/outcomes")
 async def record_verified_outcome(
     payload: OutcomeCreate,
-    org_id: str = Depends(validate_org_id),
+    auth: AuthContext = Depends(require_lead_role),
     db: Session = Depends(get_db),
 ):
+    org_id = auth.org_id
     vendor = db.query(Vendor).filter(Vendor.id == payload.vendor_id, Vendor.org_id == org_id).first()
     if not vendor:
         raise HTTPException(status_code=404, detail="Vendor not found.")
@@ -716,9 +746,10 @@ async def record_verified_outcome(
 @router.post("/negotiations/strategy", response_model=NegotiationStrategyOut)
 async def generate_negotiation_strategy(
     payload: NegotiationRequest,
-    org_id: str = Depends(validate_org_id),
+    auth: AuthContext = Depends(get_auth_context),
     db: Session = Depends(get_db),
 ):
+    org_id = auth.org_id
     try:
         return await orchestrator.build_negotiation_strategy(
             db=db,
@@ -734,9 +765,10 @@ async def generate_negotiation_strategy(
 @router.get("/memory/explore")
 async def explore_memory(
     q: str = "procurement outcomes hidden costs supplier reliability",
-    org_id: str = Depends(validate_org_id),
+    auth: AuthContext = Depends(get_auth_context),
     db: Session = Depends(get_db),
 ):
+    org_id = auth.org_id
     seed_demo_workspace(db, org_id)
     vendors = db.query(Vendor).filter(Vendor.org_id == org_id).all()
     vendor_ids = [v.id for v in vendors]
@@ -769,18 +801,20 @@ async def explore_memory(
 @router.post("/benchmarks/run")
 def execute_benchmarks(
     payload: BenchmarkExecuteRequest,
-    org_id: str = Depends(validate_org_id),
+    auth: AuthContext = Depends(get_auth_context),
     db: Session = Depends(get_db),
 ):
+    org_id = auth.org_id
     results = run_benchmark_suite(db, org_id, payload.modes)
     return {"count": len(results), "results": results}
 
 
 @router.get("/benchmarks/results")
 def get_benchmark_results(
-    org_id: str = Depends(validate_org_id),
+    auth: AuthContext = Depends(get_auth_context),
     db: Session = Depends(get_db),
 ):
+    org_id = auth.org_id
     rows = (
         db.query(BenchmarkRun)
         .filter(BenchmarkRun.org_id == org_id)
@@ -790,7 +824,7 @@ def get_benchmark_results(
     )
     if not rows:
         # Run initial reproducible benchmark suite once so judges see real measured results
-        run_benchmark_suite(db, org_id, ["stateless", "db_retrieval", "hindsight"])
+        run_benchmark_suite(db, org_id, ["price_only", "stateless_tco", "competitive_retrieval", "hindsight_memory"])
         rows = (
             db.query(BenchmarkRun)
             .filter(BenchmarkRun.org_id == org_id)
@@ -822,22 +856,26 @@ def get_benchmark_results(
 
 
 @router.post("/demo/seed")
-def demo_seed(org_id: str = Depends(validate_org_id), db: Session = Depends(get_db)):
+def demo_seed(auth: AuthContext = Depends(require_lead_role), db: Session = Depends(get_db)):
+    org_id = auth.org_id
     return seed_demo_workspace(db, org_id, force_reset=False)
 
 
 @router.post("/demo/rehabilitate")
-def demo_rehabilitate(org_id: str = Depends(validate_org_id), db: Session = Depends(get_db)):
+def demo_rehabilitate(auth: AuthContext = Depends(require_lead_role), db: Session = Depends(get_db)):
+    org_id = auth.org_id
     return apply_rehabilitation_stage(db, org_id)
 
 
 @router.post("/demo/reset")
-def demo_reset(org_id: str = Depends(validate_org_id), db: Session = Depends(get_db)):
+def demo_reset(auth: AuthContext = Depends(require_lead_role), db: Session = Depends(get_db)):
+    org_id = auth.org_id
     return seed_demo_workspace(db, org_id, force_reset=True)
 
 
 @router.get("/settings")
-def get_runtime_settings(org_id: str = Depends(validate_org_id), db: Session = Depends(get_db)):
+def get_runtime_settings(auth: AuthContext = Depends(get_auth_context), db: Session = Depends(get_db)):
+    org_id = auth.org_id
     settings = get_settings()
     audits = (
         db.query(AuditLog)
