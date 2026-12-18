@@ -45,7 +45,9 @@ const NAV_ITEMS = [
 
 function WorkspaceShell({ onBackToLanding }: { onBackToLanding: () => void }) {
   const [activeTab, setActiveTab] = useState('overview');
-  const [collapsed, setCollapsed] = useState(false);
+  const [collapsed, setCollapsed] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth < 900 : false
+  );
   const [manager, setManager] = useState('rohan-new-lead');
 
   const renderPage = () => {
@@ -128,7 +130,7 @@ function WorkspaceShell({ onBackToLanding }: { onBackToLanding: () => void }) {
       </aside>
 
       {/* Main Content */}
-      <div className="flex-1 flex flex-col min-w-0">
+      <div className="flex-1 flex flex-col min-w-0 overflow-x-hidden">
         <header className="h-14 bg-white border-b border-[#E2E6E9] px-6 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <h1 className="text-sm font-semibold text-[#18212B]">{currentItem.label}</h1>

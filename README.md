@@ -46,6 +46,14 @@ flowchart LR
 
 ---
 
+## Application Screenshots
+
+| Executive Command Centre | Intelligent Quotation & TCO Comparison |
+| :---: | :---: |
+| ![NEGOTIA AI Overview](assets/screenshots/overview.png) | ![NEGOTIA AI Quotations](assets/screenshots/quotations.png) |
+
+---
+
 ## Signature Capabilities
 
 1. **Hidden Cost Detection (Stage 1 Demo)**: Supplier A quotes `₹45,000` vs Supplier B at `₹48,000`. Hindsight recalls `₹14,000` in verified rework/delay costs for Supplier A (`₹59,000` TCO) vs `₹1,000` for Supplier B (`₹49,000` TCO), preventing a `₹10,000` loss.
