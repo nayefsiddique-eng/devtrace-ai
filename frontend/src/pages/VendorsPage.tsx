@@ -9,7 +9,7 @@ export function VendorsPage() {
   const [selectedId, setSelectedId] = useState<string>('');
   const activeId = selectedId || vendors?.[0]?.id || '';
 
-  const { data: detail } = useQuery({
+  const { data: detail, isLoading: isDetailLoading } = useQuery({
     queryKey: ['vendor-detail', activeId],
     queryFn: () => api.getVendorDetail(activeId),
     enabled: Boolean(activeId),
@@ -20,8 +20,8 @@ export function VendorsPage() {
   }
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-      <div className="bg-white border border-[#E2E6E9] rounded-lg p-4 space-y-2">
+    <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 min-w-0">
+      <div className="bg-white border border-[#E2E6E9] rounded-lg p-4 space-y-2 h-fit">
         <h2 className="text-sm font-semibold text-[#18212B] pb-2 border-b border-[#E2E6E9]">
           Supplier Directory
         </h2>
@@ -52,8 +52,14 @@ export function VendorsPage() {
         })}
       </div>
 
-      <div className="lg:col-span-2 space-y-5">
-        {detail && (
+      <div className="lg:col-span-2 min-w-0 space-y-5">
+        {isDetailLoading && (
+          <div className="space-y-4 animate-pulse">
+            <div className="h-56 bg-white border border-[#E2E6E9] rounded-lg" />
+            <div className="h-48 bg-white border border-[#E2E6E9] rounded-lg" />
+          </div>
+        )}
+        {!isDetailLoading && detail && (
           <>
             <div className="bg-white border border-[#E2E6E9] rounded-lg p-5 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E2E6E9] pb-3">

@@ -63,16 +63,16 @@ export function QuotationsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4 bg-white border border-[#E2E6E9] rounded-lg p-4">
-        <div className="flex items-center gap-3">
-          <label className="text-xs font-medium text-[#68737D]">Procurement Request:</label>
+      <div className="flex flex-wrap items-center justify-between gap-3 bg-white border border-[#E2E6E9] rounded-lg p-4">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3 min-w-0 w-full sm:w-auto">
+          <label className="text-xs font-medium text-[#68737D] shrink-0">Procurement Request:</label>
           <select
             value={activeId}
             onChange={(e) => {
               setSelectedReqId(e.target.value);
               setCfResult(null);
             }}
-            className="text-xs border border-[#E2E6E9] rounded px-3 py-1.5 bg-[#F6F7F5] text-[#18212B]"
+            className="text-xs border border-[#E2E6E9] rounded px-3 py-1.5 bg-[#F6F7F5] text-[#18212B] max-w-full truncate"
           >
             {(requests || []).map((r: any) => (
               <option key={r.id} value={r.id}>

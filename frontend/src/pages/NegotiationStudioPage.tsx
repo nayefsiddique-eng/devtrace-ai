@@ -36,13 +36,13 @@ export function NegotiationStudioPage() {
           <Handshake className="w-4 h-4 text-[#159A78]" />
           <h2 className="text-sm font-semibold text-[#18212B]">AI Negotiation Studio</h2>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-          <div>
-            <label className="block text-[#68737D] mb-1">Procurement Request</label>
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 text-xs">
+          <div className="min-w-0">
+            <label className="block text-[#68737D] mb-1.5 font-medium">Procurement Request</label>
             <select
               value={activeReq}
               onChange={(e) => setReqId(e.target.value)}
-              className="w-full border border-[#E2E6E9] rounded px-3 py-2 bg-[#F6F7F5]"
+              className="w-full h-9 border border-[#E2E6E9] rounded px-3 bg-[#F6F7F5] text-[#18212B] truncate"
             >
               {(requests || []).map((r: any) => (
                 <option key={r.id} value={r.id}>
@@ -51,12 +51,12 @@ export function NegotiationStudioPage() {
               ))}
             </select>
           </div>
-          <div>
-            <label className="block text-[#68737D] mb-1">Target Supplier</label>
+          <div className="min-w-0">
+            <label className="block text-[#68737D] mb-1.5 font-medium">Target Supplier</label>
             <select
               value={activeVendor}
               onChange={(e) => setVendorId(e.target.value)}
-              className="w-full border border-[#E2E6E9] rounded px-3 py-2 bg-[#F6F7F5]"
+              className="w-full h-9 border border-[#E2E6E9] rounded px-3 bg-[#F6F7F5] text-[#18212B] truncate"
             >
               {(vendors || []).map((v) => (
                 <option key={v.id} value={v.id}>
@@ -65,12 +65,12 @@ export function NegotiationStudioPage() {
               ))}
             </select>
           </div>
-          <div>
-            <label className="block text-[#68737D] mb-1">Negotiation Objective</label>
+          <div className="min-w-0">
+            <label className="block text-[#68737D] mb-1.5 font-medium">Negotiation Objective</label>
             <input
               value={objective}
               onChange={(e) => setObjective(e.target.value)}
-              className="w-full border border-[#E2E6E9] rounded px-3 py-2 bg-[#F6F7F5]"
+              className="w-full h-9 border border-[#E2E6E9] rounded px-3 bg-[#F6F7F5] text-[#18212B]"
             />
           </div>
         </div>

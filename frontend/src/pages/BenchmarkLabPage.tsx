@@ -69,8 +69,8 @@ export function BenchmarkLabPage() {
         </button>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <div className="bg-white border border-[#E2E6E9] rounded-lg p-5">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 min-w-0">
+        <div className="min-w-0 bg-white border border-[#E2E6E9] rounded-lg p-5">
           <h3 className="text-xs font-semibold uppercase tracking-wider text-[#68737D] mb-4">
             Decision Accuracy (%)
           </h3>
@@ -87,7 +87,7 @@ export function BenchmarkLabPage() {
           </div>
         </div>
 
-        <div className="bg-white border border-[#E2E6E9] rounded-lg p-5">
+        <div className="min-w-0 bg-white border border-[#E2E6E9] rounded-lg p-5">
           <h3 className="text-xs font-semibold uppercase tracking-wider text-[#68737D] mb-4">
             Mean Cost Estimation Error (₹ — Lower is Better)
           </h3>

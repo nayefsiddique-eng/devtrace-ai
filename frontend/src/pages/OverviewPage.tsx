@@ -150,8 +150,8 @@ export function OverviewPage({ onNavigate }: { onNavigate: (tab: string) => void
       </div>
 
       {/* Main Chart + Intelligence Feed */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        <div className="lg:col-span-2 bg-white border border-[#E2E6E9] rounded-lg p-5">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 min-w-0">
+        <div className="lg:col-span-2 min-w-0 bg-white border border-[#E2E6E9] rounded-lg p-5">
           <div className="flex items-center justify-between mb-4">
             <div>
               <h2 className="text-sm font-semibold text-[#18212B]">
