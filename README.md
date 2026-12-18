@@ -16,7 +16,17 @@
 
 **DEVTRACE AI** is an adaptive engineering memory and regression prevention agent built on **Vectorize Hindsight** (pivoted from NEGOTIA AI while preserving the original repository separately). It remembers previous software failures, security vulnerabilities, failed fixes, architectural decisions (ADRs), and verified remediations—helping engineering teams prevent regressions without blindly flagging properly protected code.
 
-## 2. Signature Live Demo
+## 2. Live Application Screenshots
+
+| Engineering Command Centre | Change Review (PR #204 Regression Flagged) |
+| :---: | :---: |
+| ![DEVTRACE AI Overview](assets/screenshots/overview.png) | ![DEVTRACE AI Change Review](assets/screenshots/change-review.png) |
+
+| Engineering Memory Explorer | Four-Way Benchmark Laboratory |
+| :---: | :---: |
+| ![DEVTRACE AI Memory Explorer](assets/screenshots/memory-explorer.png) | ![DEVTRACE AI Benchmark Lab](assets/screenshots/benchmark-lab.png) |
+
+## 3. Signature Live Demo
 
 1. **Historical Incident**: An API trusted a client-supplied `X-Org-Id` header without session binding, enabling cross-organisation IDOR.
 2. **Verified Remediation**: Bound `org_id` to `AuthContext` (`Depends(get_auth_context)`) + regression test `test_cross_org_header_spoofing_blocked_403` (noting that regex-only header validation previously failed).

@@ -31,10 +31,10 @@ export function RegressionIntelligencePage() {
           <tbody className="divide-y divide-[#E2E6E9]">
             {(incidents || []).map((inc: any) => (
               <tr key={inc.id}>
-                <td className="px-4 py-3 font-mono-num text-[#2563EB]">{inc.pattern_key}</td>
-                <td className="px-4 py-3 font-mono-num">{inc.component_path}</td>
-                <td className="px-4 py-3 text-[#68737D]">{inc.failed_fix_attempted || '—'}</td>
-                <td className="px-4 py-3 font-mono-num">{inc.regression_test_name || '—'}</td>
+                <td className="px-4 py-3 font-mono-num text-[#2563EB] break-all max-w-[180px]">{inc.pattern_key}</td>
+                <td className="px-4 py-3 font-mono-num break-all max-w-[180px]">{inc.component_path}</td>
+                <td className="px-4 py-3 text-[#68737D] max-w-[240px]">{inc.failed_fix_attempted || '—'}</td>
+                <td className="px-4 py-3 font-mono-num break-all max-w-[200px]">{inc.regression_test_name || '—'}</td>
                 <td className="px-4 py-3">
                   {inc.feedback_status === 'resolved' ? (
                     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 text-[#159A78]">

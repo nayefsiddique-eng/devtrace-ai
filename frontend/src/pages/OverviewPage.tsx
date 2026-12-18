@@ -122,8 +122,8 @@ export function OverviewPage({ onNavigate }: { onNavigate: (tab: string) => void
                 <YAxis domain={[0, 100]} tick={{ fontSize: 11, fill: '#68737D' }} />
                 <Tooltip />
                 <Legend wrapperStyle={{ fontSize: 11 }} />
-                <Bar dataKey="Stability (%)" fill="#2563EB" radius={[3, 3, 0, 0]} />
-                <Bar dataKey="Regression Rate (%)" fill="#D99A32" radius={[3, 3, 0, 0]} />
+                <Bar dataKey="Stability (%)" fill="#2563EB" radius={[3, 3, 0, 0]} isAnimationActive={false} />
+                <Bar dataKey="Regression Rate (%)" fill="#D99A32" radius={[3, 3, 0, 0]} isAnimationActive={false} />
               </BarChart>
             </ResponsiveContainer>
           </div>

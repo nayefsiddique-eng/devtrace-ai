@@ -69,10 +69,10 @@ export function BenchmarkLabPage() {
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={summary}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#E2E6E9" />
-                <XAxis dataKey="mode" tick={{ fontSize: 11 }} />
+                <XAxis dataKey="mode" interval={0} tick={{ fontSize: 10 }} />
                 <YAxis domain={[0, 100]} tick={{ fontSize: 11 }} />
                 <Tooltip />
-                <Bar dataKey="Accuracy (%)" fill="#2563EB" radius={[3, 3, 0, 0]} />
+                <Bar dataKey="Accuracy (%)" fill="#2563EB" radius={[3, 3, 0, 0]} isAnimationActive={false} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -86,11 +86,11 @@ export function BenchmarkLabPage() {
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={summary}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#E2E6E9" />
-                <XAxis dataKey="mode" tick={{ fontSize: 11 }} />
+                <XAxis dataKey="mode" interval={0} tick={{ fontSize: 10 }} />
                 <YAxis tick={{ fontSize: 11 }} />
                 <Tooltip />
                 <Legend wrapperStyle={{ fontSize: 11 }} />
-                <Bar dataKey="False Positives" fill="#D99A32" radius={[3, 3, 0, 0]} />
+                <Bar dataKey="False Positives" fill="#D99A32" radius={[3, 3, 0, 0]} isAnimationActive={false} />
               </BarChart>
             </ResponsiveContainer>
           </div>
