@@ -6,10 +6,13 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
+from app.agents.llm_provider import LLMProvider
+from app.core.config import Settings
 from app.core.database import Base, get_db
 from app.main import app
 from app.memory.hindsight_service import HindsightService
 from app.security.auth import create_session_token
+from pydantic import BaseModel
 
 
 def auth_headers(org_id: str, role: str = "engineering_lead", user_id: str = "maya-new-eng") -> dict[str, str]:
@@ -255,6 +258,43 @@ def test_cross_framework_generalised_regression_and_protected_lookalikes(client:
     a2 = client.get(f"/api/reviews/{node_safe.json()['id']}/analyze", headers=headers).json()
     assert a2["verdict"] == "properly_protected"
     assert len(a2["static_findings"]) == 0
+
+
+def test_settings_defaults_and_properties():
+    cfg = Settings(allowed_origins=" http://localhost:5173 , , https://app.example.com ", max_upload_size_mb=4)
+    assert cfg.cors_origins == ["http://localhost:5173", "https://app.example.com"]
+    assert cfg.max_upload_bytes == 4 * 1024 * 1024
+    assert len(cfg.auth_secret_key) >= 16
+
+
+@pytest.mark.asyncio
+async def test_llm_provider_configuration_and_offline_fallback():
+    class DummySchema(BaseModel):
+        summary: str
+
+    provider = LLMProvider()
+    provider.settings = Settings(llm_provider="groq", groq_api_key="")
+    assert provider.is_configured() is False
+    assert await provider.complete_json("sys", "user", DummySchema) is None
+
+    provider.settings = Settings(llm_provider="unknown-provider", groq_api_key="x", openai_api_key="y")
+    assert provider.is_configured() is False
+
+    provider.settings = Settings(llm_provider="openai", openai_api_key="sk-test")
+    assert provider.is_configured() is True
+
+
+def test_review_creation_validation_errors(client: TestClient):
+    headers = auth_headers("org-val-1")
+    missing_fields = client.post("/api/reviews", headers=headers, json={"repo_id": "r1"})
+    assert missing_fields.status_code == 422
+
+    bad_types = client.post(
+        "/api/reviews",
+        headers=headers,
+        json={"repo_id": "r1", "title": 123, "pr_number": [], "component_path": "a.py", "diff_content": "x"},
+    )
+    assert bad_types.status_code == 422
 
 
 @pytest.mark.asyncio
